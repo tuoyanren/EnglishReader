@@ -1,0 +1,118 @@
+{
+  "id": "sample_deep_reading",
+  "title": "The Art of Deep Reading",
+  "importedAt": "2025-06-10T09:00:00.000Z",
+  "source": {
+    "docx": "sample",
+    "pdf": "sample"
+  },
+  "sections": [
+    {
+      "id": "p1",
+      "english": "In an age of endless scrolling and rapid information consumption, the practice of deep reading has become increasingly rare. Yet it remains one of the most effective ways to truly absorb and internalize new knowledge.",
+      "translation": "在这个无尽滚动和快速消费信息的时代，深度阅读的习惯变得越来越稀少。然而，它仍然是真正吸收和内化新知识的最有效方式之一。"
+    },
+    {
+      "id": "p2",
+      "english": "Deep reading requires sustained attention — the ability to stay focused on a single text without constantly switching to other stimuli. This kind of concentration strengthens neural pathways associated with comprehension and critical thinking.",
+      "translation": "深度阅读需要持续的注意力——即专注于单一文本而不不断切换到其他刺激的能力。这种集中力会强化与理解和批判性思维相关的神经通路。"
+    },
+    {
+      "id": "p3",
+      "english": "For language learners, deep reading offers a unique advantage. By encountering vocabulary in context, readers build richer mental models of how words function in authentic communication.",
+      "translation": "对于语言学习者来说，深度阅读提供了独特的优势。通过在语境中接触词汇，读者能建立起更丰富的心智模型，了解单词在真实交流中是如何运用的。"
+    },
+    {
+      "id": "p4",
+      "english": "Research suggests that reading for just thirty minutes a day can significantly expand one's vocabulary and improve overall fluency in a second language.",
+      "translation": "研究表明，每天仅阅读三十分钟就能显著扩展词汇量，并提高第二语言的整体流利程度。"
+    },
+    {
+      "id": "p5",
+      "english": "The key is to choose material that is challenging but not overwhelming. Texts that contain roughly ninety-five percent known words strike the ideal balance between comfort and growth.",
+      "translation": "关键是选择有挑战性但不至于令人不知所措的材料。大约包含百分之九十五已知词汇的文本在舒适和成长之间达到了理想的平衡。"
+    },
+    {
+      "id": "p6",
+      "english": "When you encounter an unfamiliar word, resist the urge to look it up immediately. First, try to infer its meaning from the surrounding context. This active engagement with the text deepens retention far more than passive dictionary lookups.",
+      "translation": "当你遇到一个不熟悉的单词时，不要急于立即查找。首先，尝试从周围的语境中推断其含义。这种与文本的主动互动比被动的字典查找能更深层次地加深记忆。"
+    },
+    {
+      "id": "p7",
+      "english": "Over time, the words you meet through deep reading become part of your active vocabulary — words you can recall and use spontaneously in conversation and writing.",
+      "translation": "随着时间的推移，你通过深度阅读遇到的单词会成为你积极词汇的一部分——即你能在对话和写作中自发回忆和使用的单词。"
+    },
+    {
+      "id": "p8",
+      "english": "Make deep reading a daily habit, and you will be amazed at how quickly your language skills flourish.",
+      "translation": "把深度阅读变成日常习惯，你会惊讶于你的语言技能进步之快。"
+    }
+  ],
+  "glossary": [
+    {
+      "word": "consumption",
+      "definition": "n. 消费；消耗",
+      "sourcePage": 1
+    },
+    {
+      "word": "internalize",
+      "definition": "v. 内化；使成为自己的一部分",
+      "sourcePage": 1
+    },
+    {
+      "word": "sustained",
+      "definition": "adj. 持续的；持久的",
+      "sourcePage": 1
+    },
+    {
+      "word": "stimuli",
+      "definition": "n. 刺激（stimulus 的复数形式）",
+      "sourcePage": 1
+    },
+    {
+      "word": "neural",
+      "definition": "adj. 神经的；神经系统的",
+      "sourcePage": 2
+    },
+    {
+      "word": "comprehension",
+      "definition": "n. 理解力；领悟",
+      "sourcePage": 2
+    },
+    {
+      "word": "authentic",
+      "definition": "adj. 真实的；地道的",
+      "sourcePage": 2
+    },
+    {
+      "word": "fluency",
+      "definition": "n. 流利；流畅",
+      "sourcePage": 2
+    },
+    {
+      "word": "overwhelming",
+      "definition": "adj. 压倒性的；令人不知所措的",
+      "sourcePage": 3
+    },
+    {
+      "word": "infer",
+      "definition": "v. 推断；推理",
+      "sourcePage": 3
+    },
+    {
+      "word": "retention",
+      "definition": "n. 记忆力；保持",
+      "sourcePage": 3
+    },
+    {
+      "word": "spontaneously",
+      "definition": "adv. 自发地；自然地",
+      "sourcePage": 3
+    },
+    {
+      "word": "flourish",
+      "definition": "v. 蓬勃发展；茁壮成长",
+      "sourcePage": 3
+    }
+  ]
+}
