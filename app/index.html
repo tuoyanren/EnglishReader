@@ -119,34 +119,31 @@
             <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
         </div>
-        <p class="import-modal-desc">选择一种方式导入文章到书架</p>
+        <p class="import-modal-desc">选择文件类型开始导入</p>
 
-        <!-- Option 1: JSON (pre-parsed) -->
         <div class="import-option" id="importJsonOption">
           <div class="import-option-icon">📄</div>
           <div class="import-option-body">
             <div class="import-option-title">导入 JSON 文件</div>
-            <div class="import-option-desc">已用脚本解析好的标准格式，直接导入，速度最快</div>
+            <div class="import-option-desc">已预处理的标准格式，直接导入，兼容旧版</div>
           </div>
           <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </div>
 
-        <!-- Option 2: DOCX + PDF -->
-        <div class="import-option" id="importDocxPdfOption">
-          <div class="import-option-icon">📑</div>
-          <div class="import-option-body">
-            <div class="import-option-title">导入 DOCX + PDF</div>
-            <div class="import-option-desc">同时选择一篇文章的 DOCX（正文）和 PDF（词表），自动解析</div>
-          </div>
-          <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-
-        <!-- Option 3: DOCX only -->
-        <div class="import-option" id="importDocxOnlyOption">
+        <div class="import-option" id="importDocxOption">
           <div class="import-option-icon">📝</div>
           <div class="import-option-body">
-            <div class="import-option-title">仅导入 DOCX</div>
-            <div class="import-option-desc">只有 DOCX 正文文件，无词表高亮，适合纯阅读</div>
+            <div class="import-option-title">导入 DOCX 文章</div>
+            <div class="import-option-desc">自动识别段落与中文翻译，解析正文内容</div>
+          </div>
+          <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+
+        <div class="import-option" id="importPdfOption">
+          <div class="import-option-icon">📑</div>
+          <div class="import-option-body">
+            <div class="import-option-title">导入 PDF 词汇表</div>
+            <div class="import-option-desc">从 PDF 提取词表，附加到书架中已有的文章</div>
           </div>
           <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </div>
@@ -181,7 +178,6 @@
     <input type="file" id="fileInputJson" accept=".json" multiple hidden />
     <input type="file" id="fileInputDocx" accept=".docx" hidden />
     <input type="file" id="fileInputPdf" accept=".pdf" hidden />
-    <input type="file" id="fileInputDocxOnly" accept=".docx" hidden />
 
     <!-- ==================== FAB (import button, shown on bookshelf) ==================== -->
     <button class="fab" id="importBtn" aria-label="导入文章" title="导入文章">

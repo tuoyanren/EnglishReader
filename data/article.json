@@ -1,448 +1,163 @@
 {
   "id": "article_859b3f8de77e",
-  "title": "Swindrone：Why Swindon is emerging as a centre for Britain’s drone industry",
+  "title": "Swindrone: Why Swindon is emerging as a centre for Britain's drone industry",
   "importedAt": "2026-06-16T08:35:01.322610+00:00",
   "source": {
-    "docx": "d:\\Desktop\\英语阅读器\\6.12.docx",
-    "pdf": "d:\\Desktop\\英语阅读器\\6.12（杂志版）.pdf"
+    "docx": "6.12.docx",
+    "pdf": "6.12（杂志版）.pdf"
   },
   "sections": [
     {
       "id": "p1",
-      "english": "Swindrone：Why Swindon is emerging as a centre for Britain’s drone industry",
-      "translation": ""
-    },
-    {
-      "id": "p2",
+      "type": "subtitle",
       "english": "How to muster a cluster",
       "translation": ""
     },
     {
+      "id": "p2",
+      "type": "body",
+      "english": "【1】Drones have revolutionised battlefields. Many hope they can now transform an ailing British town. The Ministry of Defence (MoD) plans a drone-testing site, the size of eight football pitches, in Swindon, 130km west of London. During the second world war the site turned out Spitfires that roared the allies to victory. Quieter machines are meant to lift the town's fortunes and Britain's military strength once more.",
+      "translation": "无人机已经彻底改变了战场格局。许多人希望它们如今能够振兴英国一座衰落的小城。国防部计划在伦敦以西130公里的斯温顿，建造一处面积相当于八个足球场的无人机测试基地。二战期间，这块场地曾生产出喷火式战斗机，轰鸣着帮助盟军赢得胜利。如今，更为安静的机器将再度承载着振兴这座城市、重振英国军事实力的使命。"
+    },
+    {
       "id": "p3",
-      "english": "【1】Drones have revolutionised battlefields. Many hope they can now transform an ailing1 British town. The Ministry of Defence (MoD) plans a drone2-testing site, the size of eight football pitches, in Swindon, 130km west of London. During the second world war the site turned out Spitfires that roared the allies to victory. Quieter machines are meant to lift the town’s fortunes and Britain’s military3 strength once more.",
-      "translation": ""
+      "type": "body",
+      "english": "【2】Armies across the world are scrambling to mesh uncrewed drones with crewed jets, ships and infantry. Britain's "Strategic Defence Review" promised to build such systems at scale, at pace and, crucially, at home. The MoD has in theory committed £4bn ($5.3bn) to drone innovation.",
+      "translation": "世界各国军队正争相将无人驾驶无人机与有人驾驶的喷气式飞机、舰艇和步兵整合起来。英国《战略防务评估》承诺将大规模、快节奏地在本土建立此类系统，这一点至关重要。国防部理论上已承诺向无人机创新投入40亿英镑（约53亿美元）。"
     },
     {
       "id": "p4",
-      "english": "【2】Armies across the world are scrambling to mesh1 uncrewed2 drones with crewed3 jets, ships and infantry4. Britain’s “Strategic Defence Review” promised to build such systems at scale5, at pace6 and, crucially7, at home. The MoD has in theory committed £4bn ($5.3bn) to drone innovation8.",
-      "translation": ""
+      "type": "body",
+      "english": "【3】Around Plymouth, in the south-west, a cottage industry for maritime drones is drawing on the town's naval heritage. In the West Midlands BAE Systems, a large defence firm, makes high-end kits. Leonardo, an Italian defence giant, is building autonomous helicopters in the south-west around Yeovil. Along the Welsh coast, a drone-testing facility has popped up. What Britain lacks is a mass-production hub and a cluster where scientists, generals, entrepreneurs and defence types can interact, says Mark Westwood of Cranfield University. Enter Swindon.",
+      "translation": "在西南部的普利茅斯附近，一个服务于海事无人机的小型产业集群正依托该市深厚的海军传统发展壮大。在西米德兰兹郡，大型国防企业BAE系统公司生产高端设备。意大利国防巨头莱昂纳多正在叶奥维尔周边的西南地区建造自主直升机。威尔士海岸沿线也涌现出无人机测试设施。克兰菲尔德大学的马克·韦斯特伍德指出，英国缺少的是一个规模化生产中心，以及一个科学家、将领、企业家和国防人士能够相互交流的产业集群。而斯温顿，正是这样一个地方。"
     },
     {
       "id": "p5",
-      "english": "【3】Around Plymouth, in the south-west, a cottage industry for maritime1 drones is drawing on the town’s naval2 heritage3. In the West Midlands BAE Systems, a large defence firm, makes high-end4 kits. Leonardo, an Italian defence giant, is building autonomous5 helicopters in the south-west around Yeovil. Along the Welsh coast, a drone-testing facility6 has popped up. What Britain lacks is a mass-production hub7 and a cluster8 where scientists, generals, entrepreneurs and defence types can interact9, says Mark Westwood of Cranfield University. Enter Swindon.",
-      "translation": ""
+      "type": "body",
+      "english": "【4】The town of 230,000 people has already attracted Tekever, a Portuguese dronemaker, which is investing £400m there and will start producing advanced surveillance drones later this year. Stark, a German startup, is assembling loitering munitions capable of carrying a 5kg payload. Smaller firms, including Flyby Technology and Munin Dynamics, are moving in. Empty aircraft hangars ten miles south at a former air-force base are being prepped for testing drones. An MoD facility will lend a military cachet to the embryonic cluster.",
+      "translation": "这座拥有23万人口的城市已吸引到葡萄牙无人机制造商Tekever，该公司正在当地投资4亿英镑，并将于今年晚些时候开始生产先进的侦察无人机。德国初创公司Stark正在组装能够携带5千克有效载荷的游荡弹药。Flyby Technology和Munin Dynamics等规模较小的公司也纷纷入驻。位于南部十英里处、前空军基地内的空置机库正在为无人机测试做准备。国防部的驻场将为这一初具规模的产业集群赋予军事权威。"
     },
     {
       "id": "p6",
-      "english": "【4】The town of 230,000 people has already attracted Tekever, a Portuguese dronemaker, which is investing1 £400m there and will start producing advanced2 surveillance3 drones later this year. Stark, a German startup, is assembling4 loitering5 munitions6 capable of carrying a 5kg payload7. Smaller firms, including Flyby Technology and Munin Dynamics, are moving in. Empty aircraft hangars8 ten miles south at a former air-force base are being prepped9 for testing drones. An MoD facility will lend a military cachet10 to the embryonic11 cluster12.",
-      "translation": ""
+      "type": "body",
+      "english": "【5】That all this is happening in Swindon may seem puzzling. Passengers stepping off the train are met by a 12-storey block of boarded windows. The town centre is hardly thriving. Council data show business births lag behind those in comparable areas in England. But above the shuttered fronts, a thin row of plush offices house insurers and financial advisers that push productivity above the national average.",
+      "translation": "这一切发生在斯温顿，看似令人费解。走下火车的旅客，迎面而来的是一栋12层楼高、窗户被木板封堵的大楼。市中心几乎没有什么繁荣景象。议会数据显示，该地区的企业新增数量落后于英格兰可比地区。然而，在那些门面紧闭的铺面之上，一排精致的办公室里云集着保险公司和财务顾问，正是他们将当地的生产率推高至全国平均水平之上。"
     },
     {
       "id": "p7",
-      "english": "【5】That all this is happening in Swindon may seem puzzling1. Passengers stepping off the train are met by a 12-storey2 block of boarded3 windows. The town centre is hardly thriving4. Council5 data show business births lag6 behind those in comparable areas in England. But above the shuttered7 fronts, a thin row of plush8 offices house insurers9 and financial advisers that push productivity above the national average.",
-      "translation": ""
+      "type": "body",
+      "english": "【6】Industrial decline has its benefits. Empty warehouses have dragged industrial rents down. Drone firms, keen to move fast, prize brownfield sites, those setting up locally say. Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how. Housing is relatively cheap. Firms also credit a YIMBY-minded local council with speedily stamping planning permits, and an energetic MP for courting defence firms.",
+      "translation": "工业衰退也有其好处。闲置的厂房压低了工业租金。正在当地落户的无人机公司表示，这些企业渴望快速推进，对棕地情有独钟。英国脱欧后本田工厂的关闭，让大批工人失去了依靠，但这也为当地积累了丰富的制造业人才储备。住房相对低廉，也是一大优势。企业还将快速获批规划许可归功于当地那个持"欢迎建设"态度的议会，以及一位积极招引国防企业的精力充沛的国会议员。"
     },
     {
       "id": "p8",
-      "english": "【6】Industrial decline has its benefits. Empty warehouses have dragged industrial rents down. Drone firms, keen1 to move fast, prize brownfield2 sites, those setting up locally say. Workers left adrift3 by the closure4 of a Honda factory following Brexit offer a pool of manufacturing5 know-how6. Housing is relatively cheap. Firms also credit a YIMBY-minded local council with speedily stamping planning permits, and an energetic MP for courting defence firms.",
-      "translation": ""
+      "type": "body",
+      "english": "【7】Yet Swindon's greatest asset may be its location. Mike Armstrong, who runs Stark's British arm, says the town sits at the heart of Britain's defence-aerospace corridor. London lies one way, Bristol the other, with a chain of military institutions dotted across the region.",
+      "translation": "然而，斯温顿最大的优势或许在于其地理位置。负责管理Stark英国业务的迈克·阿姆斯特朗表示，这座城市正处于英国国防航空走廊的核心地带。一端通往伦敦，另一端连接布里斯托，沿线散布着一系列军事机构。"
     },
     {
       "id": "p9",
-      "english": "【7】Yet Swindon’s greatest asset1 may be its location. Mike Armstrong, who runs Stark’s British arm, says the town sits at the heart of Britain’s defence-aerospace corridor2. London lies one way, Bristol the other, with a chain of military institutions dotted across the region.",
-      "translation": ""
+      "type": "body",
+      "english": "【8】The palpable excitement about the drone cluster comes with caveats. Local elections on May 7th ousted the Labour council, which has been replaced by a minority one led by Conservatives. Still, there seems to be broad agreement on the town's economic future.",
+      "translation": "围绕无人机产业集群的那份显而易见的热情，也伴随着一些隐忧。5月7日的地方选举将工党议会赶下台，取而代之的是一个由保守党主导的少数派议会。尽管如此，各方对这座城市的经济未来似乎仍存在广泛共识。"
     },
     {
       "id": "p10",
-      "english": "【8】The palpable1 excitement about the drone cluster2 comes with caveats. Local elections on May 7th ousted the Labour3 council, which has been replaced by a minority4 one led by Conservatives5. Still, there seems to be broad6 agreement on the town’s economic future.",
+      "type": "body",
+      "english": "【9】More concerning is uncertainty plaguing British defence contractors. They are chafing at a long delay to the government's "defence investment plan", which was due to be published in the autumn. It is supposed to set out what the government intends to buy over the next decade. Now, at last, the plan's publication appears imminent. The hope for Swindon is that it will give its incipient cluster more confidence for the long term.",
+      "translation": "更令人忧虑的是困扰英国国防承包商的不确定性。政府的"国防投资计划"迟迟未能发布——原定于秋季出台——令他们颇为焦躁。该计划旨在明确政府未来十年的采购意向。如今，这份计划终于有望即将面世。斯温顿的期望在于，它能够为当地这一尚处萌芽阶段的产业集群增添更多长远发展的信心。"
+    },
+    {
+      "id": "divider_analysis",
+      "type": "section_header",
+      "english": "长难句精讲",
       "translation": ""
     },
     {
       "id": "p11",
-      "english": "【9】More concerning is uncertainty1 plaguing British defence contractors. They are chafing at a long delay to the government’s “defence investment2 plan”, which was due to be published in the autumn. It is supposed to set out3 what the government intends to buy over the next decade. Now, at last, the plan’s publication appears imminent4. The hope for Swindon is that it will give its incipient5 cluster6 more confidence7 for the long term8.本资料出自公众号：熊猫外刊精读 祝您阅读愉快",
-      "translation": "长难句精讲"
+      "type": "analysis",
+      "english": "1. What Britain lacks is a mass-production hub and a cluster where scientists, generals, entrepreneurs and defence types can interact, says Mark Westwood of Cranfield University.",
+      "translation": "句子结构分析：采用倒装结构——直接引语前置，主句主语 Mark Westwood of Cranfield University 后置，谓语 says 居中。\n\n① What Britain lacks（主语从句）：What 引导，在从句中作 lacks 的宾语。\n② 表语 a mass-production hub and a cluster 后接定语从句 where...interact，where 作地点状语修饰 cluster。\n③ 整体语义：克兰菲尔德大学的马克·韦斯特伍德表示，英国缺少的是一个规模化生产中心，以及一个科学家、将领、企业家和国防人士能够相互交流的产业集群。",
+      "translation_zh": "英国缺少的是一个规模化生产中心，以及一个科学家、将领、企业家和国防人士能够相互交流的产业集群。——克兰菲尔德大学马克·韦斯特伍德"
     },
     {
       "id": "p12",
-      "english": "1. What Britain lacks is a mass-production hub and a cluster where scientists, generals, entrepreneurs and defence types can interact, Mark Westwood of Cranfield University says.",
-      "translation": "采用倒装结构：直接引语（主语从句+系表结构）前置，主句主语Mark Westwood...后置，谓语says居中,主语从句What Britain lacks：What引导，在从句中作lacks的宾语,表语a mass-production hub and a cluster后接定语从句where...interact：where作地点状语修饰cluster,Mark Westwood of Cranfield University为主句主语，says为谓语"
+      "type": "analysis",
+      "english": "2. The town of 230,000 people has already attracted Tekever, a Portuguese dronemaker, which is investing £400m there and will start producing advanced surveillance drones later this year.",
+      "translation": "句子结构分析：\n\n① 主语：The town of 230,000 people，谓语：has already attracted，宾语：Tekever。\n② a Portuguese dronemaker 是同位语，补充说明 Tekever 的身份。\n③ 定语从句 which...year 修饰 Tekever，含并列谓语 is investing 和 will start producing...drones（动名词短语作 start 的宾语）。",
+      "translation_zh": "这座拥有23万人口的城镇已吸引葡萄牙无人机制造商 Tekever，该公司正在当地投资4亿英镑，并将于今年晚些时候开始生产先进的侦察无人机。"
     },
     {
       "id": "p13",
-      "english": "2. The town of 230,000 people has already attracted Tekever, a Portuguese dronemaker, which is investing £400m there and will start producing advanced surveillance drones later this year.",
+      "type": "analysis",
+      "english": "3. Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.",
+      "translation": "句子结构分析：\n\n① 主语：Workers，谓语：offer，宾语：a pool of manufacturing know-how。\n② left adrift by...Brexit 是过去分词短语作后置定语修饰 Workers：left adrift 表示"被遗弃/失去依靠"，by 引出动作执行者。\n③ following Brexit 是现在分词短语，作后置定语修饰 the closure of a Honda factory，表示"在脱欧之后"。",
+      "translation_zh": "英国脱欧后本田工厂关闭，令大批工人失去了依靠，而这批人为当地带来了丰富的制造业专业知识积累。"
+    },
+    {
+      "id": "divider_vocab",
+      "type": "section_header",
+      "english": "重点词汇详解",
       "translation": ""
     },
     {
       "id": "p14",
-      "english": "主语The town of 230,000 people，谓语has already attracted，宾语Tekever,a Portuguese dronemaker是插入语（同位语），补充Tekever的身份,定语从句which...year修饰Tekever：含并列谓语is investing和will start,producing...drones是动名词短语作start的宾语",
-      "translation": "这座拥有23万人口的城镇已吸引葡萄牙无人机制造商Tekever，该公司正当地投资4亿英镑，并将于今年晚些时候开始生产先进的侦察无人机。"
+      "type": "analysis",
+      "english": "roared the allies to victory",
+      "translation": "【短语讲解】roar + sb. + to + 结果，表示"以轰鸣之势将某人推向……"。\n\n原句：During the second world war the site turned out Spitfires that roared the allies to victory.\n\n此处 roar 为使役动词，to victory 是结果状语，整体描述军事装备在战争中起到决定性推进作用的意象，兼具画面感和力量感。\n\n译文：二战期间，该基地生产的喷火式战斗机轰鸣着帮助盟军赢得了胜利。"
     },
     {
       "id": "p15",
-      "english": "3. Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.",
-      "translation": "主语Workers，谓语offer，宾语a pool of manufacturing know-how,left adrift by...Brexit是过去分词短语作后置定语：left adrift表“被遗弃”，by引出动作执行者,following Brexit是现在分词短语作后置定语，修饰the closure of a Honda factory"
+      "type": "analysis",
+      "english": "scrambling to mesh uncrewed drones with crewed jets",
+      "translation": "【短语讲解】\n\n● scramble to do：急切地、匆忙地进行某项行动，暗含竞争压力。\n● mesh A with B：将 A 与 B 整合，使之协同运作，常用于军事、科技领域。\n\n原句：Armies across the world are scrambling to mesh uncrewed drones with crewed jets, ships and infantry.\n\n译文：世界各国军队正争相将无人驾驶无人机与有人驾驶的喷气式飞机、舰艇和步兵整合起来。"
     },
     {
       "id": "p16",
-      "english": "1. \"roared the allies to victory\"",
-      "translation": ""
-    },
-    {
-      "id": "p17",
-      "english": "During the second world war the site turned out Spitfires that roared the allies to victory.",
-      "translation": "轰鸣着帮助盟军取得胜利。其中roar表示（飞机等）轰鸣着前进，to victory是结果状语，整体常用于描述军事装备或力量在战争中起到关键作用的场景。"
-    },
-    {
-      "id": "p18",
-      "english": "During the second world war the site turned out Spitfires that roared the allies to victory.",
-      "translation": "二战期间，该基地生产的喷火式战斗机轰鸣着帮助盟军取得了胜利。"
-    },
-    {
-      "id": "p19",
-      "english": "2. \"scrambling to mesh uncrewed drones with crewed jets\"",
-      "translation": ""
-    },
-    {
-      "id": "p20",
-      "english": "Armies across the world are scrambling to mesh uncrewed drones with crewed jets, ships and infantry.",
-      "translation": "匆忙努力将无人无人机与有人驾驶喷气式飞机整合。scramble to do表示急切地、匆忙地进行某项行动；mesh...with...指将不同系统或事物整合以形成协同作用，常用于军事、科技领域的整合工作。"
-    },
-    {
-      "id": "p21",
-      "english": "Armies across the world are scrambling to mesh uncrewed drones with crewed jets, ships and infantry.",
-      "translation": "世界各国军队正匆忙努力将无人无人机与有人驾驶的喷气式飞机、船只和步兵整合起来。"
-    },
-    {
-      "id": "p22",
-      "english": "3. \"cottage industry\"",
-      "translation": ""
-    },
-    {
-      "id": "p23",
-      "english": "Around Plymouth, in the south-west, a cottage industry for maritime drones is drawing on the town’s naval heritage.",
-      "translation": "小型产业集群。原指家庭手工业，现常描述规模小但发展迅速的新兴产业，通常由小型企业组成，强调分散性和初期发展阶段。"
-    },
-    {
-      "id": "p24",
-      "english": "Around Plymouth, in the south-west, a cottage industry for maritime drones is drawing on the town’s naval heritage.",
-      "translation": "在西南部的普利茅斯附近，一个海上无人机的小型产业集群正利用该镇的海军遗产发展起来。"
-    },
-    {
-      "id": "p25",
-      "english": "4. \"loitering munitions\"",
-      "translation": ""
-    },
-    {
-      "id": "p26",
-      "english": "Stark, a German startup, is assembling loitering munitions capable of carrying a 5kg payload.",
-      "translation": "游荡弹药（军事术语）。指具备滞空能力、可自主或遥控寻找目标并实施打击的弹药系统，是现代军事中的专业表达。"
-    },
-    {
-      "id": "p27",
-      "english": "Stark, a German startup, is assembling loitering munitions capable of carrying a 5kg payload.",
-      "translation": "德国初创公司Stark正在组装可携带5公斤有效载荷的游荡弹药。"
-    },
-    {
-      "id": "p28",
-      "english": "5. \"left adrift\"",
-      "translation": ""
-    },
-    {
-      "id": "p29",
-      "english": "Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.",
-      "translation": "失去依靠、无所适从。原指水上漂流，引申为因失业、变化等导致的无着落状态，是具有比喻意义的习语表达。"
-    },
-    {
-      "id": "p30",
-      "english": "Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.",
-      "translation": "Brexit后本田工厂关闭，导致工人失去依靠，他们提供了大量的制造技术。"
-    },
-    {
-      "id": "p31",
-      "english": "Britain’s \"Strategic Defence Review\" promised to build such systems at scale, at pace and, crucially, at home.",
-      "translation": "用三个\"at...\"短语并列，增强语势 突出构建系统的三个核心要求"
-    },
-    {
-      "id": "p32",
-      "english": "What Britain lacks is a mass-production hub and a cluster where scientists, generals, entrepreneurs and defence types can interact, says Mark Westwood of Cranfield University.",
-      "translation": "引用大学专家观点，增强论证可信度 点明英国无人机产业的核心缺口"
-    },
-    {
-      "id": "p33",
-      "english": "Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.",
-      "translation": "过去分词短语修饰workers，补充背景信息 使句子紧凑且信息丰富"
+      "type": "analysis",
+      "english": "a cottage industry",
+      "translation": "【词义辨析】\n\n字面义：家庭手工业（以家庭为单位进行生产的小型手工作坊）\n\n引申义（现代用法）：规模小但发展迅速的新兴产业群，通常由分散的小型企业组成，强调初期发展阶段。\n\n原句：Around Plymouth, in the south-west, a cottage industry for maritime drones is drawing on the town's naval heritage.\n\n译文：在西南部的普利茅斯附近，一个服务于海事无人机的小型产业集群正依托该市深厚的海军传统发展壮大。"
     }
   ],
   "glossary": [
-    {
-      "word": "infantry",
-      "definition": "n. 名词：步兵（部队）；常用",
-      "sourcePage": 2
-    },
-    {
-      "word": "scale",
-      "definition": "n. 名词：1. 规模，范围；2. 比例，比",
-      "sourcePage": 2
-    },
-    {
-      "word": "pace",
-      "definition": "n. 名词：1. 速度，节奏；2. 步速，步",
-      "sourcePage": 2
-    },
-    {
-      "word": "crucially",
-      "definition": "adv. 副词：关键地，至关重要",
-      "sourcePage": 2
-    },
-    {
-      "word": "innovation",
-      "definition": "n. 名词：1. 创新，革新；",
-      "sourcePage": 2
-    },
-    {
-      "word": "maritime",
-      "definition": "adj. 形容词；1. 海事的，海",
-      "sourcePage": 2
-    },
-    {
-      "word": "naval",
-      "definition": "adj. 形容词；海军的，与海军有关",
-      "sourcePage": 2
-    },
-    {
-      "word": "heritage",
-      "definition": "n. 名词；1. 遗产（文化、历史",
-      "sourcePage": 2
-    },
-    {
-      "word": "high-end",
-      "definition": "adj. 形容词；高端的，高档",
-      "sourcePage": 3
-    },
-    {
-      "word": "autonomous",
-      "definition": "adj. 形容词；1. 自治",
-      "sourcePage": 3
-    },
-    {
-      "word": "facility",
-      "definition": "n. 名词；1. 设施，设备；2. 场",
-      "sourcePage": 3
-    },
-    {
-      "word": "hub",
-      "definition": "n. 名词；1. 中心，枢纽；2. （交通）",
-      "sourcePage": 3
-    },
-    {
-      "word": "cluster",
-      "definition": "n. 名词；1. 群，簇；2. （人或",
-      "sourcePage": 3
-    },
-    {
-      "word": "interact",
-      "definition": "v. 动词；1. 相互作用，相互",
-      "sourcePage": 3
-    },
-    {
-      "word": "investing",
-      "definition": "v. 动词（invest的现在分",
-      "sourcePage": 3
-    },
-    {
-      "word": "advanced",
-      "definition": "adj. 形容词：高级的；先进",
-      "sourcePage": 3
-    },
-    {
-      "word": "surveillance",
-      "definition": "n. 名词：监视；监督；",
-      "sourcePage": 4
-    },
-    {
-      "word": "assembling",
-      "definition": "v. 动词（assemble的现在",
-      "sourcePage": 4
-    },
-    {
-      "word": "loitering",
-      "definition": "adj. 形容词：徘徊的；巡飞的",
-      "sourcePage": 4
-    },
-    {
-      "word": "munitions",
-      "definition": "n. 名词（复数）：弹药；",
-      "sourcePage": 4
-    },
-    {
-      "word": "payload",
-      "definition": "n. 名词：有效载荷；有效负",
-      "sourcePage": 4
-    },
-    {
-      "word": "hangars",
-      "definition": "n. 名词（复数）：飞机库；机",
-      "sourcePage": 4
-    },
-    {
-      "word": "accommodate",
-      "definition": "up to 10 large planes. 新的飞机库可容",
-      "sourcePage": 4
-    },
-    {
-      "word": "prepped",
-      "definition": "adj. 动词（prep的过去式/过去分",
-      "sourcePage": 4
-    },
-    {
-      "word": "cachet",
-      "definition": "n. 名词：声望；威信；纪念邮",
-      "sourcePage": 4
-    },
-    {
-      "word": "embryonic",
-      "definition": "adj. 形容词：萌芽的；胚",
-      "sourcePage": 4
-    },
-    {
-      "word": "puzzling",
-      "definition": "adj. 形容词：令人困惑的，费",
-      "sourcePage": 5
-    },
-    {
-      "word": "storey",
-      "definition": "n. 名词：楼层（英式拼写，美式为",
-      "sourcePage": 5
-    },
-    {
-      "word": "boarded",
-      "definition": "adj. 形容词：用木板封住的；动",
-      "sourcePage": 5
-    },
-    {
-      "word": "thriving",
-      "definition": "adj. 形容词：繁荣的，兴旺",
-      "sourcePage": 5
-    },
-    {
-      "word": "council",
-      "definition": "n. 名词：1. 委员会，理事会（尤",
-      "sourcePage": 5
-    },
-    {
-      "word": "lag",
-      "definition": "v. 动词：1. 落后，滞后；2. 缓慢移动；",
-      "sourcePage": 5
-    },
-    {
-      "word": "shuttered",
-      "definition": "adj. 形容词：关闭的，用百叶",
-      "sourcePage": 5
-    },
-    {
-      "word": "plush",
-      "definition": "adj. 形容词：豪华的，舒适的，高档",
-      "sourcePage": 6
-    },
-    {
-      "word": "insurers",
-      "definition": "n. 名词（复数）：保险公",
-      "sourcePage": 6
-    },
-    {
-      "word": "keen",
-      "definition": "adj. adj.渴望的，热衷的；敏锐的；锋",
-      "sourcePage": 6
-    },
-    {
-      "word": "brownfield",
-      "definition": "adj. adj.（土地）棕地的",
-      "sourcePage": 6
-    },
-    {
-      "word": "adrift",
-      "definition": "adj. adj.漂泊的，漂流的；漫无目",
-      "sourcePage": 6
-    },
-    {
-      "word": "closure",
-      "definition": "n. n.关闭，停业；结束；闭",
-      "sourcePage": 6
-    },
-    {
-      "word": "manufacturing",
-      "definition": "n. n.制造业；",
-      "sourcePage": 6
-    },
-    {
-      "word": "know-how",
-      "definition": "n. n.专业知识，技能；诀",
-      "sourcePage": 6
-    },
-    {
-      "word": "asset",
-      "definition": "n. n. 1. 资产，财产（尤指具有经济",
-      "sourcePage": 7
-    },
-    {
-      "word": "corridor",
-      "definition": "n. n. 1. 走廊，通道；2. （地",
-      "sourcePage": 7
-    },
-    {
-      "word": "palpable",
-      "definition": "adj. 形容词（adj.）；含义：",
-      "sourcePage": 7
-    },
-    {
-      "word": "labour",
-      "definition": "n. 名词（n.）；含义：工党",
-      "sourcePage": 7
-    },
-    {
-      "word": "minority",
-      "definition": "n. 名词（n.）；含义：少",
-      "sourcePage": 7
-    },
-    {
-      "word": "conservatives",
-      "definition": "n. 名词（n.）；含",
-      "sourcePage": 7
-    },
-    {
-      "word": "broad",
-      "definition": "adj. 形容词（adj.）；含义：宽的，",
-      "sourcePage": 7
-    },
-    {
-      "word": "uncertainty",
-      "definition": "n. n. 不确定性，不可靠；",
-      "sourcePage": 8
-    },
-    {
-      "word": "investment",
-      "definition": "n. n. 投资，投资额；投",
-      "sourcePage": 8
-    },
-    {
-      "word": "company's",
-      "definition": "future in the meeting. 首席执行官在会议",
-      "sourcePage": 8
-    },
-    {
-      "word": "imminent",
-      "definition": "adj. adj. 即将发生的，迫近",
-      "sourcePage": 8
-    },
-    {
-      "word": "incipient",
-      "definition": "adj. adj. 初期的，刚出现的；",
-      "sourcePage": 8
-    },
-    {
-      "word": "confidence",
-      "definition": "n. n. 信心，自信；信任，",
-      "sourcePage": 8
-    }
+    { "word": "infantry", "definition": "n. 步兵（部队）" },
+    { "word": "scale", "definition": "n. 规模，范围；比例" },
+    { "word": "pace", "definition": "n. 速度，节奏；步速" },
+    { "word": "crucially", "definition": "adv. 关键地，至关重要地" },
+    { "word": "innovation", "definition": "n. 创新，革新" },
+    { "word": "maritime", "definition": "adj. 海事的，海上的" },
+    { "word": "naval", "definition": "adj. 海军的，与海军有关的" },
+    { "word": "heritage", "definition": "n. 遗产（文化、历史方面的）" },
+    { "word": "autonomous", "definition": "adj. 自治的；自主的" },
+    { "word": "facility", "definition": "n. 设施，设备；场所" },
+    { "word": "hub", "definition": "n. 中心，枢纽" },
+    { "word": "cluster", "definition": "n. 群，簇；产业集群" },
+    { "word": "interact", "definition": "v. 相互作用；相互交流" },
+    { "word": "surveillance", "definition": "n. 监视；监督" },
+    { "word": "loitering", "definition": "adj. 徘徊的；巡飞的（军事用语）" },
+    { "word": "munitions", "definition": "n. 弹药；军需物资" },
+    { "word": "payload", "definition": "n. 有效载荷；有效负载" },
+    { "word": "hangars", "definition": "n. 飞机库；机库" },
+    { "word": "cachet", "definition": "n. 声望；威信" },
+    { "word": "embryonic", "definition": "adj. 萌芽的；初始阶段的" },
+    { "word": "puzzling", "definition": "adj. 令人困惑的，费解的" },
+    { "word": "thriving", "definition": "adj. 繁荣的，兴旺的" },
+    { "word": "council", "definition": "n. 委员会；（地方）议会" },
+    { "word": "lag", "definition": "v. 落后，滞后" },
+    { "word": "shuttered", "definition": "adj. 关闭的；用百叶窗关闭的" },
+    { "word": "plush", "definition": "adj. 豪华的，高档的" },
+    { "word": "keen", "definition": "adj. 渴望的，热衷的；敏锐的" },
+    { "word": "brownfield", "definition": "adj. （土地）棕地的（曾被工业使用的废弃地）" },
+    { "word": "adrift", "definition": "adj. 漂泊的；无所依靠的" },
+    { "word": "closure", "definition": "n. 关闭，停业；结束" },
+    { "word": "asset", "definition": "n. 资产；优势，有利条件" },
+    { "word": "corridor", "definition": "n. 走廊；（地理/战略）通道" },
+    { "word": "palpable", "definition": "adj. 明显的，可感知的" },
+    { "word": "minority", "definition": "n. 少数；少数派" },
+    { "word": "broad", "definition": "adj. 宽泛的；广泛的" },
+    { "word": "uncertainty", "definition": "n. 不确定性；变数" },
+    { "word": "imminent", "definition": "adj. 即将发生的，迫近的" },
+    { "word": "incipient", "definition": "adj. 初期的，刚出现的" },
+    { "word": "confidence", "definition": "n. 信心，自信；信任" }
   ]
 }
