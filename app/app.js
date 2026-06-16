@@ -218,21 +218,14 @@ function bindGlobalEvents() {
     dom.fileInputJson.click();
   });
 
-  // DOCX import (article body + auto-extracted translations)
-  dom.importDocxOption.addEventListener('click', () => {
-    closeImportModal();
-    dom.fileInputDocx.value = '';
-    dom.fileInputDocx.click();
-  });
-
-  // PDF import (glossary only — attach to an article already in the library)
+  // PDF import (Full Article + Glossary)
   dom.importPdfOption.addEventListener('click', () => {
     closeImportModal();
-    handlePdfImportFlow();
+    dom.fileInputPdf.value = '';
+    dom.fileInputPdf.click();
   });
 
   dom.fileInputJson.addEventListener('change', handleJsonImport);
-  dom.fileInputDocx.addEventListener('change', handleDocxImport);
   dom.fileInputPdf.addEventListener('change', handlePdfImport);
 
   dom.backButton.addEventListener('click', () => navigateTo('bookshelf'));
@@ -297,230 +290,7 @@ async function handleJsonImport(e) {
 }
 
 
-// ======================== DOCX IMPORT ========================
-
-async function handleDocxImport(e) {
-  const file = e.target.files?.[0];
-  e.target.value = '';
-  if (!file) return;
-
-  showParseProgress('正在解析 DOCX…', file.name);
-  try {
-    const sections = await parseDocx(file);
-    const title = pickTitle(file.name, sections);
-    const article = {
-      id: 'article_' + simpleHash(file.name + file.size),
-      title,
-      importedAt: new Date().toISOString(),
-      source: { docx: file.name, pdf: null },
-      sections,
-      glossary: [],
-    };
-    Store.saveArticle(article);
-    hideParseProgress();
-    const bodyCount = sections.filter(s => s.type === 'body').length;
-    showToast(`✅ 导入成功：${bodyCount} 段正文`);
-    renderBookshelf();
-  } catch (err) {
-    hideParseProgress();
-    console.error(err);
-    showToast(`❌ DOCX 解析失败：${err.message || '请检查文件'}`);
-  }
-}
-
-
-// ======================== PDF IMPORT FLOW ========================
-
-function handlePdfImportFlow() {
-  const articles = Store.getArticles();
-  const list = Object.values(articles);
-  if (list.length === 0) {
-    showToast('请先导入一篇文章，再导入 PDF 词汇');
-    return;
-  }
-  // If only one article, attach directly; otherwise show picker
-  if (list.length === 1) {
-    showToast(`将为「${list[0].title}」导入词汇`);
-    dom.fileInputPdf.dataset.targetId = list[0].id;
-    dom.fileInputPdf.value = '';
-    dom.fileInputPdf.click();
-  } else {
-    showArticlePicker(list, (targetId) => {
-      dom.fileInputPdf.dataset.targetId = targetId;
-      dom.fileInputPdf.value = '';
-      dom.fileInputPdf.click();
-    });
-  }
-}
-
-async function handlePdfImport(e) {
-  const file = e.target.files?.[0];
-  const targetId = e.target.dataset.targetId;
-  e.target.value = '';
-  if (!file) return;
-
-  showParseProgress('正在解析 PDF 词汇…', file.name);
-  try {
-    const glossary = await parsePdfGlossary(file);
-    if (targetId) {
-      const article = Store.getArticle(targetId);
-      if (article) {
-        // Merge: keep existing user-added entries, add new ones
-        const existing = new Set((article.glossary || []).map(g => g.word.toLowerCase()));
-        const newEntries = glossary.filter(g => !existing.has(g.word.toLowerCase()));
-        article.glossary = [...(article.glossary || []), ...newEntries];
-        article.source = { ...article.source, pdf: file.name };
-        Store.saveArticle(article);
-        hideParseProgress();
-        showToast(`✅ 已导入 ${glossary.length} 个词汇（新增 ${newEntries.length} 个）`);
-        renderBookshelf();
-        return;
-      }
-    }
-    // No target article: create a glossary-only entry
-    const article = {
-      id: 'glossary_' + simpleHash(file.name + file.size),
-      title: file.name.replace(/\.[^.]+$/, '') + ' — 词汇表',
-      importedAt: new Date().toISOString(),
-      source: { docx: null, pdf: file.name },
-      sections: [],
-      glossary,
-    };
-    Store.saveArticle(article);
-    hideParseProgress();
-    showToast(`✅ 已导入词汇表：${glossary.length} 个词汇`);
-    renderBookshelf();
-  } catch (err) {
-    hideParseProgress();
-    console.error(err);
-    showToast(`❌ PDF 解析失败：${err.message || '请检查文件'}`);
-  }
-}
-
-// Simple modal to pick which article to attach PDF glossary to
-function showArticlePicker(articles, onSelect) {
-  const existing = document.getElementById('articlePickerBackdrop');
-  if (existing) existing.remove();
-
-  const backdrop = document.createElement('div');
-  backdrop.id = 'articlePickerBackdrop';
-  backdrop.className = 'confirm-backdrop';
-  backdrop.style.zIndex = '100';
-  backdrop.innerHTML = `
-    <div class="confirm-dialog" style="max-width:340px;text-align:left;">
-      <div class="confirm-title">选择要附加词汇的文章</div>
-      <div style="margin:12px 0;display:grid;gap:8px;">
-        ${articles.map(a => `
-          <button class="picker-item" data-id="${a.id}" style="
-            display:flex;align-items:center;gap:10px;padding:10px 12px;
-            border-radius:10px;background:var(--surface-alt);
-            text-align:left;font-size:14px;font-weight:600;
-            cursor:pointer;border:none;color:var(--ink);
-            transition:background 180ms;
-          ">
-            <span>📄</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.title)}</span>
-          </button>`).join('')}
-      </div>
-      <div class="confirm-actions"><button class="confirm-btn cancel" id="pickerCancel">取消</button></div>
-    </div>`;
-
-  document.body.append(backdrop);
-  backdrop.querySelector('#pickerCancel').addEventListener('click', () => backdrop.remove());
-  backdrop.querySelectorAll('.picker-item').forEach(btn => {
-    btn.addEventListener('click', () => {
-      onSelect(btn.dataset.id);
-      backdrop.remove();
-    });
-  });
-}
-
-
-// ======================== DOCX PARSER ========================
-
-async function parseDocx(file) {
-  if (typeof JSZip === 'undefined') throw new Error('JSZip 未加载，请检查网络');
-  const zip = await JSZip.loadAsync(await file.arrayBuffer());
-  const xmlFile = zip.file('word/document.xml');
-  if (!xmlFile) throw new Error('不是有效的 DOCX 文件');
-  const xmlText = await xmlFile.async('text');
-  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
-
-  const rawParagraphs = [];
-  const wNS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-  for (const pNode of doc.getElementsByTagNameNS(wNS, 'p')) {
-    let text = '';
-    for (const t of pNode.getElementsByTagNameNS(wNS, 't')) text += t.textContent || '';
-    text = normalizeSpace(text);
-    if (text) rawParagraphs.push(text);
-  }
-
-  return buildSections(rawParagraphs);
-}
-
-function buildSections(paragraphs) {
-  const sections = [];
-  let id = 1;
-
-  // Section header keywords to detect
-  const headerRe = /^(长难句精讲|重点词汇|词汇讲解|难点解析|语法分析|写作技巧|背景知识|练习|Summary|Vocabulary|Grammar|Notes)/i;
-
-  let i = 0;
-  while (i < paragraphs.length) {
-    const cur = paragraphs[i];
-
-    // Detect section headers
-    if (headerRe.test(cur) || (cur.length <= 30 && looksChinese(cur) && i > 3)) {
-      sections.push({ id: `h${id++}`, type: 'section_header', english: cur, translation: '' });
-      i++;
-      continue;
-    }
-
-    // Subtitle (short English before main body)
-    if (looksEnglish(cur) && cur.length <= 80 && sections.length === 0) {
-      sections.push({ id: `s${id++}`, type: 'subtitle', english: cur, translation: '' });
-      i++;
-      continue;
-    }
-
-    // English paragraph — try to pair with following Chinese translation
-    if (looksEnglish(cur)) {
-      let translation = '';
-      if (i + 1 < paragraphs.length && looksChinese(paragraphs[i + 1])) {
-        translation = paragraphs[i + 1];
-        i += 2;
-      } else {
-        i++;
-      }
-      // Decide if this is a body or analysis section (after a section header)
-      const lastType = sections.length > 0 ? sections[sections.length - 1].type : '';
-      const isAfterHeader = lastType === 'section_header';
-      sections.push({
-        id: `p${id++}`,
-        type: isAfterHeader ? 'analysis' : 'body',
-        english: cur,
-        translation,
-      });
-      continue;
-    }
-
-    // Chinese-only paragraph (might be analysis/commentary)
-    if (looksChinese(cur)) {
-      const lastType = sections.length > 0 ? sections[sections.length - 1].type : '';
-      if (lastType === 'section_header' || lastType === 'analysis') {
-        sections.push({ id: `a${id++}`, type: 'analysis', english: cur, translation: '' });
-      }
-      i++;
-      continue;
-    }
-
-    i++;
-  }
-
-  return sections;
-}
-
-
-// ======================== PDF GLOSSARY PARSER ========================
+// ======================== PDF FULL PARSER ========================
 
 const STOPWORDS = new Set([
   'the','a','an','is','are','was','were','be','been','being',
@@ -542,28 +312,171 @@ const STOPWORDS = new Set([
   'think','thought','give','gave','use','used','find','found',
 ]);
 
-async function parsePdfGlossary(file) {
+async function handlePdfImport(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+
+  showParseProgress('正在解析 PDF…', file.name);
+  try {
+    const { sections, glossary } = await parsePdfFull(file);
+    const title = pickTitle(file.name, sections);
+    const article = {
+      id: 'article_' + simpleHash(file.name + file.size),
+      title,
+      importedAt: new Date().toISOString(),
+      source: { docx: null, pdf: file.name },
+      sections,
+      glossary,
+    };
+    Store.saveArticle(article);
+    hideParseProgress();
+    const bodyCount = sections.filter(s => s.type === 'body').length;
+    showToast(`✅ 导入成功：${bodyCount} 段正文，${glossary.length} 个词汇`);
+    renderBookshelf();
+  } catch (err) {
+    hideParseProgress();
+    console.error(err);
+    showToast(`❌ PDF 解析失败：${err.message || '请检查文件'}`);
+  }
+}
+
+async function parsePdfFull(file) {
   if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js 未加载，请检查网络');
   const pdfDoc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-  const allLines = [];
+  
+  const articleLines = [];
+  const glossaryLines = [];
 
   for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
     const page = await pdfDoc.getPage(pageNum);
+    const viewport = page.getViewport({ scale: 1.0 });
+    const midX = viewport.width / 2;
     const content = await page.getTextContent();
-    const lineMap = new Map();
+    
+    // Group text items by roughly their Y coordinate (line height grouping)
+    const leftMap = new Map();
+    const rightMap = new Map();
+    
     for (const item of content.items) {
-      if (!item.str) continue;
+      if (!item.str || !item.str.trim()) continue;
+      
+      // Remove superscript numbers from English words (e.g. "ailing1" -> "ailing")
+      let cleanStr = item.str.replace(/\b([A-Za-z]+)\d+\b/g, '$1');
+      
+      const x = item.transform[4];
       const y = Math.round(item.transform[5]);
-      if (!lineMap.has(y)) lineMap.set(y, []);
-      lineMap.get(y).push({ x: item.transform[4], str: item.str });
+      
+      const targetMap = x < midX ? leftMap : rightMap;
+      
+      // Find a Y coordinate within 4 pixels to merge same line
+      let matchedY = y;
+      for (const existingY of targetMap.keys()) {
+        if (Math.abs(existingY - y) <= 4) {
+          matchedY = existingY;
+          break;
+        }
+      }
+      
+      if (!targetMap.has(matchedY)) targetMap.set(matchedY, []);
+      targetMap.get(matchedY).push({ x, str: cleanStr });
     }
-    const sortedYs = [...lineMap.keys()].sort((a, b) => b - a);
-    for (const y of sortedYs) {
-      const line = normalizeSpace(lineMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' '));
-      if (line) allLines.push({ page: pageNum, text: line });
-    }
+    
+    // Y coordinates in PDF are usually from bottom to top, so sort descending
+    const processMap = (map, outList) => {
+      const sortedYs = [...map.keys()].sort((a, b) => b - a);
+      for (const y of sortedYs) {
+        const lineStr = normalizeSpace(map.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' '));
+        if (lineStr) outList.push({ page: pageNum, y, text: lineStr });
+      }
+    };
+    
+    processMap(leftMap, articleLines);
+    processMap(rightMap, glossaryLines);
   }
-  return extractGlossary(allLines);
+
+  // 1. Reconstruct paragraphs from article lines
+  const paragraphs = reconstructArticleParagraphs(articleLines);
+  
+  // 2. Build sections (pair English with Chinese translation immediately following)
+  const sections = buildSectionsFromPdf(paragraphs);
+  
+  // 3. Extract glossary from right column
+  const glossary = extractGlossary(glossaryLines);
+
+  return { sections, glossary };
+}
+
+function reconstructArticleParagraphs(lines) {
+  // Join lines into paragraphs. A very large Y jump or explicit markers like 【1】 can signal a break.
+  const paragraphs = [];
+  let currentPara = '';
+  let lastY = -1;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // Heuristic: if line starts with 【, it's a new paragraph
+    const isNewMarker = /^【\d+】/.test(line.text);
+    // Heuristic: if previous line ends with Chinese period, next is likely new paragraph
+    const endsWithPeriod = /[。！？]$/.test(currentPara.trim());
+    
+    // Heuristic: large Y gap (need to handle page boundaries though)
+    const isPageBreak = i > 0 && lines[i-1].page !== line.page;
+    const yGap = lastY !== -1 && !isPageBreak ? Math.abs(lastY - line.y) : 0;
+    // Y gap is usually ~12-15 for same paragraph, >20 for new paragraph
+    const isLargeGap = yGap > 22 && !isPageBreak;
+
+    if (currentPara && (isNewMarker || endsWithPeriod || isLargeGap)) {
+      paragraphs.push(currentPara.trim());
+      currentPara = line.text;
+    } else {
+      currentPara = currentPara ? currentPara + ' ' + line.text : line.text;
+    }
+    lastY = line.y;
+  }
+  if (currentPara) paragraphs.push(currentPara.trim());
+  return paragraphs;
+}
+
+function buildSectionsFromPdf(paragraphs) {
+  const sections = [];
+  let id = 1;
+
+  let i = 0;
+  while (i < paragraphs.length) {
+    const cur = paragraphs[i];
+    
+    // Skip empty or garbage
+    if (!cur.trim()) { i++; continue; }
+
+    // If it's English, check if the next paragraph is Chinese
+    if (looksEnglish(cur)) {
+      let translation = '';
+      if (i + 1 < paragraphs.length && looksChinese(paragraphs[i+1])) {
+        translation = paragraphs[i+1];
+        i += 2;
+      } else {
+        i++;
+      }
+      
+      // Determine if it's subtitle or body
+      if (sections.length === 0 && cur.length <= 80 && !/^【/.test(cur)) {
+        sections.push({ id: `s${id++}`, type: 'subtitle', english: cur, translation: '' });
+      } else {
+        sections.push({ id: `p${id++}`, type: 'body', english: cur, translation });
+      }
+      continue;
+    }
+
+    // Stray Chinese paragraph (maybe analysis or title)
+    if (looksChinese(cur)) {
+      sections.push({ id: `p${id++}`, type: 'body', english: '', translation: cur });
+    }
+    
+    i++;
+  }
+  return sections;
 }
 
 function extractGlossary(lines) {

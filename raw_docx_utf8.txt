@@ -1,0 +1,78 @@
+[0] 【6.12】
+[1] 6.12每日一篇 | 熊猫外刊精读
+[3] Swindrone：Why Swindon is emerging as a centre for Britain’s drone industry
+[5] How to muster a cluster
+[7] 【1】Drones have revolutionised battlefields. Many hope they can now transform an ailing1 British town. The Ministry of Defence (MoD) plans a drone2-testing site, the size of eight football pitches, in Swindon, 130km west of London. During the second world war the site turned out Spitfires that roared the allies to victory. Quieter machines are meant to lift the town’s fortunes and Britain’s military3 strength once more.
+[9] 【2】Armies across the world are scrambling to mesh1 uncrewed2 drones with crewed3 jets, ships and infantry4. Britain’s “Strategic Defence Review” promised to build such systems at scale5, at pace6 and, crucially7, at home. The MoD has in theory committed £4bn ($5.3bn) to drone innovation8.
+[11] 【3】Around Plymouth, in the south-west, a cottage industry for maritime1 drones is drawing on the town’s naval2 heritage3. In the West Midlands BAE Systems, a large defence firm, makes high-end4 kits. Leonardo, an Italian defence giant, is building autonomous5 helicopters in the south-west around Yeovil. Along the Welsh coast, a drone-testing facility6 has popped up. What Britain lacks is a mass-production hub7 and a cluster8 where scientists, generals, entrepreneurs and defence types can interact9, says Mark Westwood of Cranfield University. Enter Swindon.
+[13] 【4】The town of 230,000 people has already attracted Tekever, a Portuguese dronemaker, which is investing1 £400m there and will start producing advanced2 surveillance3 drones later this year. Stark, a German startup, is assembling4 loitering5 munitions6 capable of carrying a 5kg payload7. Smaller firms, including Flyby Technology and Munin Dynamics, are moving in. Empty aircraft hangars8 ten miles south at a former air-force base are being prepped9 for testing drones. An MoD facility will lend a military cachet10 to the embryonic11 cluster12.
+[15] 【5】That all this is happening in Swindon may seem puzzling1. Passengers stepping off the train are met by a 12-storey2 block of boarded3 windows. The town centre is hardly thriving4. Council5 data show business births lag6 behind those in comparable areas in England. But above the shuttered7 fronts, a thin row of plush8 offices house insurers9 and financial advisers that push productivity above the national average.
+[17] 【6】Industrial decline has its benefits. Empty warehouses have dragged industrial rents down. Drone firms, keen1 to move fast, prize brownfield2 sites, those setting up locally say. Workers left adrift3 by the closure4 of a Honda factory following Brexit offer a pool of manufacturing5 know-how6. Housing is relatively cheap. Firms also credit a YIMBY-minded local council with speedily stamping planning permits, and an energetic MP for courting defence firms.
+[19] 【7】Yet Swindon’s greatest asset1 may be its location. Mike Armstrong, who runs Stark’s British arm, says the town sits at the heart of Britain’s defence-aerospace corridor2. London lies one way, Bristol the other, with a chain of military institutions dotted across the region.
+[21] 【8】The palpable1 excitement about the drone cluster2 comes with caveats. Local elections on May 7th ousted the Labour3 council, which has been replaced by a minority4 one led by Conservatives5. Still, there seems to be broad6 agreement on the town’s economic future.
+[23] 【9】More concerning is uncertainty1 plaguing British defence contractors. They are chafing at a long delay to the government’s “defence investment2 plan”, which was due to be published in the autumn. It is supposed to set out3 what the government intends to buy over the next decade. Now, at last, the plan’s publication appears imminent4. The hope for Swindon is that it will give its incipient5 cluster6 more confidence7 for the long term8.本资料出自公众号：熊猫外刊精读  祝您阅读愉快
+[25] 长难句精讲
+[26] 1. What Britain lacks is a mass-production hub and a cluster where scientists, generals, entrepreneurs and defence types can interact, Mark Westwood of Cranfield University says.
+[27] 采用倒装结构：直接引语（主语从句+系表结构）前置，主句主语Mark Westwood...后置，谓语says居中,主语从句What Britain lacks：What引导，在从句中作lacks的宾语,表语a mass-production hub and a cluster后接定语从句where...interact：where作地点状语修饰cluster,Mark Westwood of Cranfield University为主句主语，says为谓语
+[28] 克兰菲尔德大学的马克·韦斯特伍德表示，英国所缺乏的是一个大规模生产中心，以及一个能让科学家、将军、企业家和国防领域人士互动的集群。
+[29] 2. The town of 230,000 people has already attracted Tekever, a Portuguese dronemaker, which is investing £400m there and will start producing advanced surveillance drones later this year.
+[30] 主语The town of 230,000 people，谓语has already attracted，宾语Tekever,a Portuguese dronemaker是插入语（同位语），补充Tekever的身份,定语从句which...year修饰Tekever：含并列谓语is investing和will start,producing...drones是动名词短语作start的宾语
+[31] 这座拥有23万人口的城镇已吸引葡萄牙无人机制造商Tekever，该公司正当地投资4亿英镑，并将于今年晚些时候开始生产先进的侦察无人机。
+[32] 3. Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.
+[33] 主语Workers，谓语offer，宾语a pool of manufacturing know-how,left adrift by...Brexit是过去分词短语作后置定语：left adrift表“被遗弃”，by引出动作执行者,following Brexit是现在分词短语作后置定语，修饰the closure of a Honda factory
+[34] 英国脱欧后本田工厂关闭导致失业的工人，提供了大量制造技术知识储备。
+[35] 重点短语
+[36] 1. "roared the allies to victory"
+[37] During the second world war the site turned out Spitfires that roared the allies to victory.
+[38] 轰鸣着帮助盟军取得胜利。其中roar表示（飞机等）轰鸣着前进，to victory是结果状语，整体常用于描述军事装备或力量在战争中起到关键作用的场景。
+[39] During the second world war the site turned out Spitfires that roared the allies to victory.
+[40] 二战期间，该基地生产的喷火式战斗机轰鸣着帮助盟军取得了胜利。
+[41] 2. "scrambling to mesh uncrewed drones with crewed jets"
+[42] Armies across the world are scrambling to mesh uncrewed drones with crewed jets, ships and infantry.
+[43] 匆忙努力将无人无人机与有人驾驶喷气式飞机整合。scramble to do表示急切地、匆忙地进行某项行动；mesh...with...指将不同系统或事物整合以形成协同作用，常用于军事、科技领域的整合工作。
+[44] Armies across the world are scrambling to mesh uncrewed drones with crewed jets, ships and infantry.
+[45] 世界各国军队正匆忙努力将无人无人机与有人驾驶的喷气式飞机、船只和步兵整合起来。
+[46] 3. "cottage industry"
+[47] Around Plymouth, in the south-west, a cottage industry for maritime drones is drawing on the town’s naval heritage.
+[48] 小型产业集群。原指家庭手工业，现常描述规模小但发展迅速的新兴产业，通常由小型企业组成，强调分散性和初期发展阶段。
+[49] Around Plymouth, in the south-west, a cottage industry for maritime drones is drawing on the town’s naval heritage.
+[50] 在西南部的普利茅斯附近，一个海上无人机的小型产业集群正利用该镇的海军遗产发展起来。
+[51] 4. "loitering munitions"
+[52] Stark, a German startup, is assembling loitering munitions capable of carrying a 5kg payload.
+[53] 游荡弹药（军事术语）。指具备滞空能力、可自主或遥控寻找目标并实施打击的弹药系统，是现代军事中的专业表达。
+[54] Stark, a German startup, is assembling loitering munitions capable of carrying a 5kg payload.
+[55] 德国初创公司Stark正在组装可携带5公斤有效载荷的游荡弹药。
+[56] 5. "left adrift"
+[57] Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.
+[58] 失去依靠、无所适从。原指水上漂流，引申为因失业、变化等导致的无着落状态，是具有比喻意义的习语表达。
+[59] Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.
+[60] Brexit后本田工厂关闭，导致工人失去依靠，他们提供了大量的制造技术。
+[61] 写作技巧
+[62] 1. 排比
+[63] Britain’s "Strategic Defence Review" promised to build such systems at scale, at pace and, crucially, at home.
+[64] 用三个"at..."短语并列，增强语势 突出构建系统的三个核心要求
+[65] ✏️ 写作中可使用"at A, at B and at C"结构强调并列要点，让表达更有力。
+[66] 2. 引用权威
+[67] What Britain lacks is a mass-production hub and a cluster where scientists, generals, entrepreneurs and defence types can interact, says Mark Westwood of Cranfield University.
+[68] 引用大学专家观点，增强论证可信度 点明英国无人机产业的核心缺口
+[69] ✏️ 议论文中可引用权威言论支撑观点，提升内容说服力。
+[70] 3. 非谓语铺陈（分词短语）
+[71] Workers left adrift by the closure of a Honda factory following Brexit offer a pool of manufacturing know-how.
+[72] 过去分词短语修饰workers，补充背景信息 使句子紧凑且信息丰富
+[73] ✏️ 用分词短语修饰名词，简洁补充细节，避免句子冗长。
+[74] 段落大意：
+[75] 【1】英国国防部计划在曾生产喷火式战斗机的斯温顿建无人机测试场，期望无人机能振兴该镇并增强英国军力
+[76] 【2】全球军队正推动无人机与有人装备融合，英国承诺国内大规模建设这类系统并投入40亿英镑用于无人机创新
+[77] 【3】英国多地有无人机相关产业，但缺乏量产中心和产学研军交流集群，斯温顿有望填补这一空白
+[78] 【4】斯温顿已吸引多家无人机企业入驻生产，旧空军基地将用于测试，国防部设施为集群增添军事影响力
+[79] 【5】斯温顿表面看似经济不振，但存在高生产力的金融保险等企业
+[80] 【6】斯温顿工业衰退带来低租金、熟练工人等优势，加上地方政府和议员支持吸引无人机企业
+[81] 【7】斯温顿最大优势是地理位置，处于英国国防航空走廊核心，周边有重要城市和军事机构
+[82] 【8】无人机集群发展有积极面，虽议会更替，但各方对斯温顿经济未来有广泛共识
+[83] 【9】英国国防投资计划延迟让承包商不安，计划即将发布，有望给斯温顿无人机集群长期信心
+[84] 背景知识：
+[85] 无人机在军事领域应用愈发广泛，英国计划大力发展本土无人机产业并投入巨额资金。目前英国各地无人机相关产业布局分散，缺少规模化生产与产业集聚中心。曾依托军工崛起的斯温登，凭借场地、人力、区位及政策等优势，被选为英国无人机产业新据点。
+[86] · 斯温登正崛起为英国无人机产业中心
+[87] · 英国国防部将在斯温登建8个足球场大的无人机测试场
+[88] · 二战时斯温登曾生产喷火式战斗机助力盟军胜利
+[89] · 斯温登位于英国国防航空走廊核心位置
