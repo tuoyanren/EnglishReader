@@ -414,9 +414,13 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
 
 .card-progress {
   padding-left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .card-progress-bar {
+  flex: 1;
   height: 4px;
   border-radius: var(--r-full);
   background: var(--border);
@@ -428,6 +432,14 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
   border-radius: var(--r-full);
   background: linear-gradient(90deg, var(--green), #2DD4BF);
   transition: width var(--dur-slow) var(--ease-out);
+}
+
+.card-progress-pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+  min-width: 28px;
+  text-align: right;
 }
 
 .card-delete-btn {
@@ -552,6 +564,18 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
 .paragraph:nth-child(6) { animation-delay: 250ms; }
 .paragraph:nth-child(7) { animation-delay: 300ms; }
 .paragraph:nth-child(8) { animation-delay: 350ms; }
+
+/* Section highlight when jumping from vocab */
+@keyframes sectionHighlight {
+  0%   { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); }
+  70%  { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); }
+  100% { background: transparent; box-shadow: none; }
+}
+
+.paragraph.highlight-section {
+  animation: sectionHighlight 2.5s var(--ease-out) forwards;
+  border-radius: var(--r-sm);
+}
 
 .paragraph-text {
   margin: 0;
@@ -1004,6 +1028,160 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* ===== IMPORT MODAL ===== */
+.import-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: backdropIn var(--dur-normal) var(--ease-out);
+}
+
+.import-modal {
+  width: 100%;
+  max-width: var(--max-w);
+  background: var(--surface);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding: 20px 20px calc(var(--safe-bottom) + 28px);
+  box-shadow: var(--shadow-xl);
+  transform: translateY(100%);
+  transition: transform var(--dur-slow) var(--ease-spring);
+}
+
+.import-modal.is-open {
+  transform: translateY(0);
+}
+
+.import-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.import-modal-header h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.import-modal-desc {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.import-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 12px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background var(--dur-fast);
+  margin-bottom: 4px;
+}
+
+.import-option:hover {
+  background: var(--surface-alt);
+}
+
+.import-option:active {
+  background: var(--border);
+  transform: scale(0.98);
+}
+
+.import-option-icon {
+  font-size: 28px;
+  line-height: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--surface-alt);
+  flex-shrink: 0;
+}
+
+.import-option-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.import-option-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.import-option-desc {
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.import-option-arrow {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* ===== PARSE PROGRESS ===== */
+.parse-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: backdropIn var(--dur-fast) var(--ease-out);
+}
+
+.parse-dialog {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 28px 32px;
+  text-align: center;
+  box-shadow: var(--shadow-xl);
+  min-width: 220px;
+  animation: dialogPop var(--dur-normal) var(--ease-spring);
+}
+
+.parse-spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.parse-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.parse-desc {
+  font-size: 13px;
+  color: var(--ink-muted);
+  max-width: 220px;
+  line-height: 1.5;
 }
 
 /* ===== RESPONSIVE — DESKTOP FRAME ===== */

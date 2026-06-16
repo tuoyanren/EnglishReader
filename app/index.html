@@ -3,11 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="英语精读阅读器 — 手机端英语精读学习工具，PDF 词表关联正文，降低查词成本" />
+    <meta name="description" content="英语精读阅读器 — 手机端英语精读学习工具，直接导入 PDF / DOCX，词表关联正文，降低查词成本" />
     <meta name="theme-color" content="#F5F3EF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)" />
     <title>英语精读阅读器</title>
     <link rel="stylesheet" href="./styles.css" />
+
+    <!-- JSZip: for reading DOCX (which is a ZIP file) -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <!-- PDF.js: for reading PDF files in the browser -->
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   </head>
   <body>
     <div class="app-shell" id="appShell">
@@ -105,6 +110,58 @@
       </button>
     </section>
 
+    <!-- ==================== IMPORT MODAL ==================== -->
+    <div class="import-backdrop" id="importBackdrop" hidden>
+      <div class="import-modal" id="importModal">
+        <div class="import-modal-header">
+          <h2>导入文章</h2>
+          <button class="icon-btn" id="importModalClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="import-modal-desc">选择一种方式导入文章到书架</p>
+
+        <!-- Option 1: JSON (pre-parsed) -->
+        <div class="import-option" id="importJsonOption">
+          <div class="import-option-icon">📄</div>
+          <div class="import-option-body">
+            <div class="import-option-title">导入 JSON 文件</div>
+            <div class="import-option-desc">已用脚本解析好的标准格式，直接导入，速度最快</div>
+          </div>
+          <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+
+        <!-- Option 2: DOCX + PDF -->
+        <div class="import-option" id="importDocxPdfOption">
+          <div class="import-option-icon">📑</div>
+          <div class="import-option-body">
+            <div class="import-option-title">导入 DOCX + PDF</div>
+            <div class="import-option-desc">同时选择一篇文章的 DOCX（正文）和 PDF（词表），自动解析</div>
+          </div>
+          <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+
+        <!-- Option 3: DOCX only -->
+        <div class="import-option" id="importDocxOnlyOption">
+          <div class="import-option-icon">📝</div>
+          <div class="import-option-body">
+            <div class="import-option-title">仅导入 DOCX</div>
+            <div class="import-option-desc">只有 DOCX 正文文件，无词表高亮，适合纯阅读</div>
+          </div>
+          <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PARSING PROGRESS ==================== -->
+    <div class="parse-backdrop" id="parseBackdrop" hidden>
+      <div class="parse-dialog">
+        <div class="parse-spinner"></div>
+        <div class="parse-title" id="parseTitle">正在解析文件…</div>
+        <div class="parse-desc" id="parseDesc">请稍候，正在处理文档内容</div>
+      </div>
+    </div>
+
     <!-- ==================== CONFIRM DIALOG ==================== -->
     <div class="confirm-backdrop" id="confirmBackdrop" hidden>
       <div class="confirm-dialog" id="confirmDialog">
@@ -120,8 +177,11 @@
     <!-- ==================== TOAST ==================== -->
     <div class="toast" id="toast"></div>
 
-    <!-- Hidden file input for JSON import -->
-    <input type="file" id="fileInput" accept=".json" multiple hidden />
+    <!-- Hidden file inputs -->
+    <input type="file" id="fileInputJson" accept=".json" multiple hidden />
+    <input type="file" id="fileInputDocx" accept=".docx" hidden />
+    <input type="file" id="fileInputPdf" accept=".pdf" hidden />
+    <input type="file" id="fileInputDocxOnly" accept=".docx" hidden />
 
     <!-- ==================== FAB (import button, shown on bookshelf) ==================== -->
     <button class="fab" id="importBtn" aria-label="导入文章" title="导入文章">

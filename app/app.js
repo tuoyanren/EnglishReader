@@ -1,5 +1,6 @@
 /* ========================================================================
    英语精读阅读器 — Main Application
+   Supports importing JSON / DOCX+PDF / DOCX-only directly in the browser.
    ======================================================================== */
 
 // ======================== DATA STORE ========================
@@ -7,7 +8,6 @@
 const Store = {
   _key: (name) => `reader:${name}`,
 
-  // --- Articles ---
   getArticles() {
     try {
       return JSON.parse(localStorage.getItem(this._key('articles')) || '{}');
@@ -28,13 +28,11 @@ const Store = {
     const all = this.getArticles();
     delete all[id];
     localStorage.setItem(this._key('articles'), JSON.stringify(all));
-    // Also clean up progress
     const progress = this.getAllProgress();
     delete progress[id];
     localStorage.setItem(this._key('progress'), JSON.stringify(progress));
   },
 
-  // --- Reading Progress ---
   getAllProgress() {
     try {
       return JSON.parse(localStorage.getItem(this._key('progress')) || '{}');
@@ -51,7 +49,6 @@ const Store = {
     localStorage.setItem(this._key('progress'), JSON.stringify(all));
   },
 
-  // --- Favorites ---
   getFavorites() {
     try {
       return JSON.parse(localStorage.getItem(this._key('favorites')) || '{}');
@@ -80,7 +77,9 @@ const state = {
   activeWord: null,
   activeSection: null,
   progressObserver: null,
-  _progressTimer: null
+  _progressTimer: null,
+  // Import state for two-step DOCX+PDF selection
+  _pendingDocxFile: null,
 };
 
 
@@ -90,25 +89,23 @@ const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
 
 const dom = {
-  // Views
   bookshelfView: $('#bookshelfView'),
   readerView: $('#readerView'),
   vocabView: $('#vocabView'),
-  // Bookshelf
   bookshelf: $('#bookshelf'),
   importBtn: $('#importBtn'),
-  fileInput: $('#fileInput'),
-  // Reader
+  fileInputJson: $('#fileInputJson'),
+  fileInputDocx: $('#fileInputDocx'),
+  fileInputPdf: $('#fileInputPdf'),
+  fileInputDocxOnly: $('#fileInputDocxOnly'),
   backButton: $('#backButton'),
   articleTitle: $('#articleTitle'),
   progressText: $('#progressText'),
   progressBar: $('#progressBar'),
   reader: $('#reader'),
-  // Vocabulary
   vocabSearch: $('#vocabSearch'),
   vocabStats: $('#vocabStats'),
   vocabFullList: $('#vocabFullList'),
-  // Word Sheet
   wordBackdrop: $('#wordBackdrop'),
   wordSheet: $('#wordSheet'),
   wordTitle: $('#wordTitle'),
@@ -116,24 +113,38 @@ const dom = {
   wordContext: $('#wordContext'),
   favoriteWord: $('#favoriteWord'),
   closeWord: $('#closeWord'),
-  // Bottom Nav
   bottomNav: $('#bottomNav'),
   navBookshelf: $('#navBookshelf'),
   navVocab: $('#navVocab'),
+  // Import modal
+  importBackdrop: $('#importBackdrop'),
+  importModal: $('#importModal'),
+  importModalClose: $('#importModalClose'),
+  importJsonOption: $('#importJsonOption'),
+  importDocxPdfOption: $('#importDocxPdfOption'),
+  importDocxOnlyOption: $('#importDocxOnlyOption'),
+  // Parsing progress
+  parseBackdrop: $('#parseBackdrop'),
+  parseTitle: $('#parseTitle'),
+  parseDesc: $('#parseDesc'),
   // Confirm
   confirmBackdrop: $('#confirmBackdrop'),
   confirmTitle: $('#confirmTitle'),
   confirmDesc: $('#confirmDesc'),
   confirmCancel: $('#confirmCancel'),
   confirmOk: $('#confirmOk'),
-  // Toast
-  toast: $('#toast')
+  toast: $('#toast'),
 };
 
 
 // ======================== INIT ========================
 
 async function init() {
+  // Configure PDF.js worker
+  if (typeof pdfjsLib !== 'undefined') {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  }
   await ensureSampleData();
   navigateTo('bookshelf');
   bindGlobalEvents();
@@ -143,7 +154,6 @@ async function ensureSampleData() {
   const articles = Store.getArticles();
   if (Object.keys(articles).length > 0) return;
 
-  // Load sample article on first launch
   try {
     for (const url of ['../data/article.json', '../data/sample-article.json']) {
       try {
@@ -159,9 +169,7 @@ async function ensureSampleData() {
     }
   } catch { /* no sample available */ }
 
-  // Fallback inline sample
-  const fallback = createFallbackSample();
-  Store.saveArticle(fallback);
+  Store.saveArticle(createFallbackSample());
 }
 
 function createFallbackSample() {
@@ -175,10 +183,10 @@ function createFallbackSample() {
       { id: 'p3', english: 'The translation remains hidden by default, so learners can test their understanding before opening it.', translation: '翻译默认隐藏，因此学习者可以先检验自己的理解，再打开译文。' }
     ],
     glossary: [
-      { word: 'focused', definition: 'adj. 注意力集中的；目标明确的', sourcePage: 1 },
-      { word: 'fluid', definition: 'adj. 流畅的；自然顺滑的', sourcePage: 1 },
-      { word: 'glossary', definition: 'n. 词汇表；术语表', sourcePage: 2 },
-      { word: 'highlights', definition: 'v. 标出；突出显示', sourcePage: 2 }
+      { word: 'focused', definition: 'adj. 注意力集中的；目标明确的' },
+      { word: 'fluid', definition: 'adj. 流畅的；自然顺滑的' },
+      { word: 'glossary', definition: 'n. 词汇表；术语表' },
+      { word: 'highlights', definition: 'v. 标出；突出显示' }
     ]
   };
 }
@@ -187,16 +195,13 @@ function createFallbackSample() {
 // ======================== ROUTING ========================
 
 function navigateTo(view, params = {}) {
-  // Hide all views
   dom.bookshelfView.classList.remove('active-view');
   dom.readerView.classList.remove('active-view');
   dom.vocabView.classList.remove('active-view');
 
-  // Update nav
   dom.navBookshelf.classList.remove('active');
   dom.navVocab.classList.remove('active');
 
-  // Show/hide FAB and nav
   dom.importBtn.hidden = (view !== 'bookshelf');
   dom.bottomNav.hidden = (view === 'reader');
 
@@ -224,13 +229,43 @@ function navigateTo(view, params = {}) {
 // ======================== GLOBAL EVENTS ========================
 
 function bindGlobalEvents() {
-  // Bottom nav
   dom.navBookshelf.addEventListener('click', () => navigateTo('bookshelf'));
   dom.navVocab.addEventListener('click', () => navigateTo('vocabulary'));
 
-  // Import
-  dom.importBtn.addEventListener('click', () => dom.fileInput.click());
-  dom.fileInput.addEventListener('change', handleFileImport);
+  // FAB opens import modal
+  dom.importBtn.addEventListener('click', () => openImportModal());
+  dom.importModalClose.addEventListener('click', closeImportModal);
+  dom.importBackdrop.addEventListener('click', (e) => {
+    if (e.target === dom.importBackdrop) closeImportModal();
+  });
+
+  // Import option handlers
+  dom.importJsonOption.addEventListener('click', () => {
+    closeImportModal();
+    dom.fileInputJson.value = '';
+    dom.fileInputJson.click();
+  });
+
+  dom.importDocxPdfOption.addEventListener('click', () => {
+    closeImportModal();
+    state._pendingDocxFile = null;
+    // Step 1: pick DOCX
+    showToast('请先选择 DOCX 正文文件');
+    dom.fileInputDocx.value = '';
+    dom.fileInputDocx.click();
+  });
+
+  dom.importDocxOnlyOption.addEventListener('click', () => {
+    closeImportModal();
+    dom.fileInputDocxOnly.value = '';
+    dom.fileInputDocxOnly.click();
+  });
+
+  // File input handlers
+  dom.fileInputJson.addEventListener('change', handleJsonImport);
+  dom.fileInputDocx.addEventListener('change', handleDocxSelected);
+  dom.fileInputPdf.addEventListener('change', handlePdfSelectedWithDocx);
+  dom.fileInputDocxOnly.addEventListener('change', handleDocxOnlyImport);
 
   // Reader back
   dom.backButton.addEventListener('click', () => navigateTo('bookshelf'));
@@ -245,6 +280,364 @@ function bindGlobalEvents() {
 
   // Vocab search
   dom.vocabSearch.addEventListener('input', renderVocabulary);
+}
+
+
+// ======================== IMPORT MODAL ========================
+
+function openImportModal() {
+  dom.importBackdrop.hidden = false;
+  requestAnimationFrame(() => dom.importModal.classList.add('is-open'));
+}
+
+function closeImportModal() {
+  dom.importModal.classList.remove('is-open');
+  setTimeout(() => { dom.importBackdrop.hidden = true; }, 300);
+}
+
+
+// ======================== PARSING PROGRESS ========================
+
+function showParseProgress(title, desc) {
+  dom.parseTitle.textContent = title;
+  dom.parseDesc.textContent = desc;
+  dom.parseBackdrop.hidden = false;
+}
+
+function hideParseProgress() {
+  dom.parseBackdrop.hidden = true;
+}
+
+
+// ======================== JSON IMPORT ========================
+
+async function handleJsonImport(e) {
+  const files = Array.from(e.target.files || []);
+  if (files.length === 0) return;
+
+  let importedCount = 0;
+
+  for (const file of files) {
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+
+      if (!data.sections || !Array.isArray(data.sections)) {
+        showToast(`「${file.name}」格式不正确`);
+        continue;
+      }
+
+      if (!data.id) data.id = 'import_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      if (!data.importedAt) data.importedAt = new Date().toISOString();
+      if (!data.glossary) data.glossary = [];
+
+      Store.saveArticle(data);
+      importedCount++;
+    } catch {
+      showToast(`「${file.name}」解析失败，请确认文件格式正确`);
+    }
+  }
+
+  e.target.value = '';
+
+  if (importedCount > 0) {
+    showToast(`✅ 成功导入 ${importedCount} 篇文章`);
+    renderBookshelf();
+  }
+}
+
+
+// ======================== DOCX + PDF IMPORT ========================
+
+// Step 1: User selected the DOCX file. Save it and ask for PDF.
+async function handleDocxSelected(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+
+  state._pendingDocxFile = file;
+  showToast('DOCX 已选择，请再选择对应的 PDF 词汇文件');
+  dom.fileInputPdf.value = '';
+  dom.fileInputPdf.click();
+}
+
+// Step 2: User selected the PDF. Now parse both together.
+async function handlePdfSelectedWithDocx(e) {
+  const pdfFile = e.target.files?.[0];
+  e.target.value = '';
+  const docxFile = state._pendingDocxFile;
+  state._pendingDocxFile = null;
+
+  if (!pdfFile || !docxFile) {
+    showToast('文件选择不完整，请重试');
+    return;
+  }
+
+  showParseProgress('正在解析文件…', `处理: ${docxFile.name} + ${pdfFile.name}`);
+
+  try {
+    const sections = await parseDocx(docxFile);
+    const glossary = await parsePdfGlossary(pdfFile);
+    const title = extractTitle(docxFile.name, sections);
+    const article = buildArticleObject(title, sections, glossary, docxFile.name, pdfFile.name);
+
+    Store.saveArticle(article);
+    hideParseProgress();
+    showToast(`✅ 导入成功：${sections.length} 段 / ${glossary.length} 个词汇`);
+    renderBookshelf();
+  } catch (err) {
+    hideParseProgress();
+    console.error('Parse error:', err);
+    showToast(`❌ 解析失败：${err.message || '请检查文件是否损坏'}`);
+  }
+}
+
+// DOCX only — no glossary
+async function handleDocxOnlyImport(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+
+  showParseProgress('正在解析 DOCX…', `处理: ${file.name}`);
+
+  try {
+    const sections = await parseDocx(file);
+    const title = extractTitle(file.name, sections);
+    const article = buildArticleObject(title, sections, [], file.name, null);
+
+    Store.saveArticle(article);
+    hideParseProgress();
+    showToast(`✅ 导入成功：${sections.length} 段（无词表）`);
+    renderBookshelf();
+  } catch (err) {
+    hideParseProgress();
+    console.error('DOCX parse error:', err);
+    showToast(`❌ DOCX 解析失败：${err.message || '请检查文件是否损坏'}`);
+  }
+}
+
+
+// ======================== DOCX PARSER (browser-side) ========================
+
+async function parseDocx(file) {
+  if (typeof JSZip === 'undefined') {
+    throw new Error('JSZip 库未加载，请检查网络连接后刷新页面');
+  }
+
+  const arrayBuffer = await file.arrayBuffer();
+  const zip = await JSZip.loadAsync(arrayBuffer);
+
+  const xmlFile = zip.file('word/document.xml');
+  if (!xmlFile) throw new Error('不是有效的 DOCX 文件（缺少 document.xml）');
+
+  const xmlText = await xmlFile.async('text');
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+
+  // Extract all paragraphs
+  const rawParagraphs = [];
+  const wNS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const paragraphNodes = doc.getElementsByTagNameNS(wNS, 'p');
+
+  for (const pNode of paragraphNodes) {
+    const textNodes = pNode.getElementsByTagNameNS(wNS, 't');
+    let text = '';
+    for (const t of textNodes) {
+      text += t.textContent || '';
+    }
+    text = normalizeSpace(text);
+    if (text) rawParagraphs.push(text);
+  }
+
+  // Pair English paragraphs with Chinese translations
+  return pairSections(rawParagraphs);
+}
+
+function normalizeSpace(str) {
+  return str.replace(/\s+/g, ' ').trim();
+}
+
+function looksEnglish(str) {
+  const letters = (str.match(/[A-Za-z]/g) || []).length;
+  return letters >= 8 && cjkRatio(str) < 0.25;
+}
+
+function looksChinese(str) {
+  return cjkRatio(str) >= 0.25;
+}
+
+function cjkRatio(str) {
+  const chars = str.replace(/\s/g, '');
+  if (!chars.length) return 0;
+  const cjk = (chars.match(/[\u4e00-\u9fff]/g) || []).length;
+  return cjk / chars.length;
+}
+
+function pairSections(paragraphs) {
+  const sections = [];
+  let i = 0;
+  let sectionId = 1;
+
+  while (i < paragraphs.length) {
+    const current = paragraphs[i];
+    if (!looksEnglish(current)) {
+      i++;
+      continue;
+    }
+
+    let translation = '';
+    if (i + 1 < paragraphs.length && looksChinese(paragraphs[i + 1])) {
+      translation = paragraphs[i + 1];
+      i += 2;
+    } else {
+      i++;
+    }
+
+    sections.push({ id: `p${sectionId++}`, english: current, translation });
+  }
+
+  return sections;
+}
+
+
+// ======================== PDF GLOSSARY PARSER (browser-side) ========================
+
+// Common English words that should never appear in a glossary
+const STOPWORDS = new Set([
+  'the','a','an','is','are','was','were','be','been','being',
+  'have','has','had','do','does','did','will','would','shall',
+  'should','may','might','can','could','must','to','of','in',
+  'for','on','with','at','by','from','up','about','into',
+  'through','during','before','after','above','below','between',
+  'out','off','over','under','again','further','then','once',
+  'here','there','when','where','why','how','all','both','each',
+  'few','more','most','other','some','such','no','nor','not',
+  'only','own','same','so','than','too','very','just','because',
+  'but','and','or','if','while','that','this','these','those',
+  'it','its','he','she','his','her','they','their','them','we',
+  'our','you','your','who','whom','which','what','my',
+  'said','says','also','many','much','well','even','still',
+  'new','old','big','large','small','long','end','set',
+  'get','got','put','let','say','go','went','come','came',
+  'take','took','make','made','see','saw','know','knew',
+  'think','thought','give','gave','use','used','find','found',
+  'tell','told','ask','asked','work','seem','feel','try',
+  'leave','call','keep','last','run','start','turn','show',
+  'hear','play','move','live','believe','bring','happen',
+  'write','provide','sit','stand','lose','pay','meet','include',
+  'continue','learn','change','lead','understand','watch',
+  'follow','stop','create','speak','read','allow','add','grow',
+  'open','walk','win','offer','remember','love','consider',
+  'appear','buy','wait','serve','die','send','expect','build',
+  'stay','fall','cut','reach','kill','remain','like',
+]);
+
+async function parsePdfGlossary(file) {
+  if (typeof pdfjsLib === 'undefined') {
+    throw new Error('PDF.js 库未加载，请检查网络连接后刷新页面');
+  }
+
+  const arrayBuffer = await file.arrayBuffer();
+  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+  const pdfDoc = await loadingTask.promise;
+
+  const allLines = [];
+  for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+    const page = await pdfDoc.getPage(pageNum);
+    const textContent = await page.getTextContent();
+    // Reconstruct lines by grouping text items with similar Y positions
+    const lineMap = new Map();
+    for (const item of textContent.items) {
+      if (!item.str) continue;
+      // Round Y coordinate to group items on the same line
+      const y = Math.round(item.transform[5]);
+      if (!lineMap.has(y)) lineMap.set(y, []);
+      lineMap.get(y).push({ x: item.transform[4], str: item.str });
+    }
+    // Sort by Y descending (top to bottom), then by X for each line
+    const sortedYs = [...lineMap.keys()].sort((a, b) => b - a);
+    for (const y of sortedYs) {
+      const items = lineMap.get(y).sort((a, b) => a.x - b.x);
+      const lineText = normalizeSpace(items.map(i => i.str).join(' '));
+      if (lineText) allLines.push({ page: pageNum, text: lineText });
+    }
+  }
+
+  return extractGlossaryFromLines(allLines);
+}
+
+function extractGlossaryFromLines(lines) {
+  const glossary = [];
+  const seen = new Set();
+
+  // Matches: "word 解释", "word /phonetic/ 解释", "word [phonetic] 解释"
+  const pattern = /^([A-Za-z][A-Za-z''\-]{1,30})(?:\s+(?:\/[^/]+\/|\[[^\]]+\]))?\s+(.{2,})$/;
+  // Part-of-speech markers
+  const posPattern = /^(?:n\.|v\.|adj\.|adv\.|prep\.|conj\.|pron\.|phrasal|名词|动词|形容词|副词)/;
+
+  for (const { page, text } of lines) {
+    const match = pattern.exec(text);
+    if (!match) continue;
+
+    const word = match[1].replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '').toLowerCase();
+    const definition = match[2].trim();
+
+    if (!word || word.length < 3) continue;
+    if (STOPWORDS.has(word) || seen.has(word)) continue;
+
+    // Must contain Chinese characters
+    if (!/[\u4e00-\u9fff]/.test(definition)) continue;
+    if (definition.length > 200) continue;
+
+    // Must have POS tag or sufficient CJK ratio
+    const hasPOS = posPattern.test(definition);
+    const defCJK = cjkRatio(definition);
+    if (!hasPOS && defCJK < 0.15) continue;
+
+    seen.add(word);
+    glossary.push({ word, definition, sourcePage: page });
+  }
+
+  return glossary;
+}
+
+
+// ======================== ARTICLE BUILDER ========================
+
+function buildArticleObject(title, sections, glossary, docxName, pdfName) {
+  // Generate stable ID from file names
+  const idSource = `${docxName}|${pdfName || ''}`;
+  const articleId = 'article_' + simpleHash(idSource);
+
+  return {
+    id: articleId,
+    title,
+    importedAt: new Date().toISOString(),
+    source: { docx: docxName, pdf: pdfName || null },
+    sections,
+    glossary,
+  };
+}
+
+function simpleHash(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return (hash >>> 0).toString(16).slice(0, 12);
+}
+
+function extractTitle(filename, sections) {
+  // Try to find a short English title from first sections
+  for (const section of sections.slice(0, 5)) {
+    const text = section.english.trim();
+    if (text.length >= 5 && text.length <= 100) {
+      return text;
+    }
+  }
+  // Fall back to filename without extension
+  return filename.replace(/\.[^.]+$/, '');
 }
 
 
@@ -263,7 +656,7 @@ function renderBookshelf() {
       <div class="empty-state">
         <div class="empty-icon">📚</div>
         <div class="empty-title">书架空空如也</div>
-        <div class="empty-desc">点击右下角 + 按钮导入已解析的 JSON 文件，开始精读之旅</div>
+        <div class="empty-desc">点击右下角 <strong>+</strong> 按钮<br>可导入 PDF、DOCX 或 JSON 文件</div>
       </div>
     `;
     return;
@@ -298,6 +691,7 @@ function renderBookshelf() {
         <div class="card-progress-bar">
           <div class="card-progress-fill" style="width: ${pct}%"></div>
         </div>
+        <div class="card-progress-pct">${pct > 0 ? pct + '%' : ''}</div>
       </div>
       <button class="card-delete-btn" data-delete-id="${article.id}" title="删除文章">✕</button>
     `;
@@ -325,47 +719,6 @@ function renderBookshelf() {
   });
 
   dom.bookshelf.append(grid);
-}
-
-
-// ======================== FILE IMPORT ========================
-
-async function handleFileImport(e) {
-  const files = Array.from(e.target.files || []);
-  if (files.length === 0) return;
-
-  let importedCount = 0;
-
-  for (const file of files) {
-    try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-
-      // Validate basic structure
-      if (!data.sections || !Array.isArray(data.sections)) {
-        showToast(`「${file.name}」格式不正确`);
-        continue;
-      }
-
-      // Assign id and importedAt if missing
-      if (!data.id) data.id = 'import_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-      if (!data.importedAt) data.importedAt = new Date().toISOString();
-      if (!data.glossary) data.glossary = [];
-
-      Store.saveArticle(data);
-      importedCount++;
-    } catch (err) {
-      showToast(`「${file.name}」解析失败`);
-    }
-  }
-
-  // Reset file input so same file can be re-imported
-  e.target.value = '';
-
-  if (importedCount > 0) {
-    showToast(`成功导入 ${importedCount} 篇文章`);
-    renderBookshelf();
-  }
 }
 
 
@@ -450,7 +803,6 @@ function renderWords(text, section) {
 // ======================== PROGRESS TRACKING ========================
 
 function startProgressTracking() {
-  // Clean up previous observer
   if (state.progressObserver) {
     state.progressObserver.disconnect();
   }
@@ -484,7 +836,6 @@ function updateProgress(sectionIndex) {
   dom.progressText.textContent = `${pct}%`;
   dom.progressBar.style.width = `${pct}%`;
 
-  // Debounce saving
   clearTimeout(state._progressTimer);
   state._progressTimer = setTimeout(() => {
     Store.saveProgress(state.currentArticleId, {
@@ -507,7 +858,6 @@ function restoreProgress() {
   dom.progressText.textContent = `${pct}%`;
   dom.progressBar.style.width = `${pct}%`;
 
-  // Scroll to last position after render
   requestAnimationFrame(() => {
     const target = document.getElementById(progress.lastSectionId);
     if (target) {
@@ -529,7 +879,6 @@ function openWordSheet(word, section) {
   dom.wordTitle.textContent = entry.word;
   dom.wordDefinition.textContent = entry.definition;
 
-  // Highlight the word in context
   const contextText = section.english;
   const regex = new RegExp(`\\b(${escapeRegex(entry.word)})\\b`, 'gi');
   dom.wordContext.innerHTML = escapeHtml(contextText).replace(
@@ -590,7 +939,6 @@ function renderVocabulary() {
     (a, b) => (b.savedAt || '').localeCompare(a.savedAt || '')
   );
 
-  // Filter by search query
   if (query) {
     words = words.filter(w =>
       w.word.toLowerCase().includes(query) ||
@@ -598,7 +946,6 @@ function renderVocabulary() {
     );
   }
 
-  // Stats
   const totalFav = Object.keys(state.favorites).length;
   const articleCount = new Set(Object.values(state.favorites).map(f => f.articleId)).size;
   dom.vocabStats.innerHTML = `
@@ -612,7 +959,6 @@ function renderVocabulary() {
     </div>
   `;
 
-  // List
   dom.vocabFullList.replaceChildren();
 
   if (words.length === 0) {
@@ -655,7 +1001,6 @@ function renderVocabulary() {
       </div>
     `;
 
-    // Jump to source article
     const gotoBtn = card.querySelector('.goto-btn');
     if (gotoBtn) {
       gotoBtn.addEventListener('click', () => {
@@ -665,25 +1010,19 @@ function renderVocabulary() {
           return;
         }
         navigateTo('reader', { articleId: item.articleId });
-        // Scroll to section after render
         requestAnimationFrame(() => {
           setTimeout(() => {
             const section = document.getElementById(item.sectionId);
             if (section) {
               section.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              section.style.outline = '2px solid var(--accent)';
-              section.style.outlineOffset = '8px';
-              section.style.borderRadius = 'var(--r-sm)';
-              setTimeout(() => {
-                section.style.outline = 'none';
-              }, 2500);
+              section.classList.add('highlight-section');
+              setTimeout(() => section.classList.remove('highlight-section'), 2500);
             }
           }, 300);
         });
       });
     }
 
-    // Delete (unfavorite)
     const deleteBtn = card.querySelector('.delete-btn');
     deleteBtn.addEventListener('click', () => {
       const wordKey = normalizeWord(item.word);
@@ -734,7 +1073,7 @@ function showToast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     dom.toast.classList.remove('show');
-  }, 2200);
+  }, 2500);
 }
 
 
