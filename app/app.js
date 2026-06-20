@@ -64,6 +64,7 @@ const state = {
   activeSection: null,
   progressObserver: null,
   _progressTimer: null,
+  _scrollHideHandler: null,
 };
 
 
@@ -225,8 +226,16 @@ function bindGlobalEvents() {
     dom.fileInputPdf.click();
   });
 
+  // DOCX import
+  dom.importDocxOption.addEventListener('click', () => {
+    closeImportModal();
+    dom.fileInputDocx.value = '';
+    dom.fileInputDocx.click();
+  });
+
   dom.fileInputJson.addEventListener('change', handleJsonImport);
   dom.fileInputPdf.addEventListener('change', handlePdfImport);
+  dom.fileInputDocx.addEventListener('change', handleDocxImport);
 
   dom.backButton.addEventListener('click', () => navigateTo('bookshelf'));
   dom.closeWord.addEventListener('click', closeWordSheet);
@@ -287,6 +296,93 @@ async function handleJsonImport(e) {
   }
   e.target.value = '';
   if (imported > 0) { showToast(`✅ 成功导入 ${imported} 篇文章`); renderBookshelf(); }
+}
+
+
+// ======================== DOCX IMPORT ========================
+
+async function handleDocxImport(e) {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+
+  showParseProgress('正在解析 DOCX…', file.name);
+  try {
+    const { sections, title } = await parseDocx(file);
+    const article = {
+      id: 'article_' + simpleHash(file.name + file.size),
+      title,
+      importedAt: new Date().toISOString(),
+      source: { docx: file.name, pdf: null },
+      sections,
+      glossary: [],
+    };
+    Store.saveArticle(article);
+    hideParseProgress();
+    const bodyCount = sections.filter(s => s.type === 'body').length;
+    showToast(`✅ 导入成功：${bodyCount} 段正文`);
+    renderBookshelf();
+  } catch (err) {
+    hideParseProgress();
+    console.error(err);
+    showToast(`❌ DOCX 解析失败：${err.message || '请检查文件'}`);
+  }
+}
+
+async function parseDocx(file) {
+  if (typeof JSZip === 'undefined') throw new Error('JSZip 未加载，请检查网络');
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const xmlFile = zip.file('word/document.xml');
+  if (!xmlFile) throw new Error('无法读取 DOCX 内容');
+  const xml = await xmlFile.async('string');
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xml, 'application/xml');
+  const nsResolver = doc.createNSResolver(doc.documentElement);
+  const textNodes = doc.evaluate('//w:p//w:t', doc, nsResolver, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+
+  const paragraphs = [];
+  let currentPara = '';
+
+  const allParas = doc.evaluate('//w:p', doc, nsResolver, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+  for (let i = 0; i < allParas.snapshotLength; i++) {
+    const para = allParas.snapshotItem(i);
+    const texts = doc.evaluate('.//w:t', para, nsResolver, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+    let text = '';
+    for (let j = 0; j < texts.snapshotLength; j++) {
+      text += texts.snapshotItem(j).textContent || '';
+    }
+    text = text.replace(/\s+/g, ' ').trim();
+    if (text) paragraphs.push(text);
+  }
+
+  const sections = [];
+  let sectionId = 1;
+  let title = file.name.replace(/\.docx?$/i, '');
+
+  for (let i = 0; i < paragraphs.length; i++) {
+    const cur = paragraphs[i];
+    if (!cur) continue;
+
+    if (looksEnglish(cur)) {
+      let translation = '';
+      if (i + 1 < paragraphs.length && looksChinese(paragraphs[i + 1])) {
+        translation = paragraphs[i + 1];
+        i++;
+      }
+
+      if (sections.length === 0 && cur.length <= 120) {
+        title = cur;
+        sections.push({ id: `s${sectionId++}`, type: 'subtitle', english: cur, translation: '' });
+      } else {
+        sections.push({ id: `p${sectionId++}`, type: 'body', english: cur, translation });
+      }
+    } else if (looksChinese(cur)) {
+      sections.push({ id: `p${sectionId++}`, type: 'body', english: '', translation: cur });
+    }
+  }
+
+  return { sections, title };
 }
 
 
@@ -407,31 +503,74 @@ async function parsePdfFull(file) {
   return { sections, glossary };
 }
 
+function splitLineAtMarkers(text) {
+  const parts = text.split(/(?=【\s*\d+\s*】)/);
+  return parts.filter(p => p.trim());
+}
+
+function normalizeMarkers(text) {
+  return text.replace(/【\s*(\d+)\s*】/g, '【$1】');
+}
+
 function reconstructArticleParagraphs(lines) {
-  // Join lines into paragraphs. A very large Y jump or explicit markers like 【1】 can signal a break.
   const paragraphs = [];
   let currentPara = '';
   let lastY = -1;
+  const analysisRe = /^\d+\.\s/;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    
-    // Heuristic: if line starts with 【, it's a new paragraph
-    const isNewMarker = /^【\d+】/.test(line.text);
-    // Heuristic: if previous line ends with Chinese period, next is likely new paragraph
-    const endsWithPeriod = /[。！？]$/.test(currentPara.trim());
-    
-    // Heuristic: large Y gap (need to handle page boundaries though)
-    const isPageBreak = i > 0 && lines[i-1].page !== line.page;
+    const text = normalizeMarkers(line.text);
+
+    const markerMatch = text.match(/^(【\d+】)/);
+    if (markerMatch) {
+      if (currentPara) paragraphs.push(currentPara.trim());
+      currentPara = text;
+      lastY = line.y;
+      continue;
+    }
+
+    if (analysisRe.test(text)) {
+      if (currentPara) paragraphs.push(currentPara.trim());
+      currentPara = text;
+      lastY = line.y;
+      continue;
+    }
+
+    const markerPos = text.indexOf('【');
+    if (markerPos > 0) {
+      const afterMarker = text.substring(markerPos);
+      if (/^【\d+】/.test(afterMarker)) {
+        const prefix = text.substring(0, markerPos).trim();
+        if (prefix) {
+          currentPara = currentPara ? currentPara + ' ' + prefix : prefix;
+          paragraphs.push(currentPara.trim());
+        } else if (currentPara) {
+          paragraphs.push(currentPara.trim());
+        }
+        currentPara = afterMarker;
+        lastY = line.y;
+        continue;
+      }
+    }
+
+    const isPageBreak = i > 0 && lines[i - 1].page !== line.page;
     const yGap = lastY !== -1 && !isPageBreak ? Math.abs(lastY - line.y) : 0;
-    // Y gap is usually ~12-15 for same paragraph, >20 for new paragraph
     const isLargeGap = yGap > 22 && !isPageBreak;
 
-    if (currentPara && (isNewMarker || endsWithPeriod || isLargeGap)) {
-      paragraphs.push(currentPara.trim());
-      currentPara = line.text;
+    const merged = currentPara ? currentPara + ' ' + text : text;
+    const cjkAsciiSplit = findCjkAsciiBoundary(merged);
+
+    if (currentPara && (isLargeGap || cjkAsciiSplit)) {
+      if (cjkAsciiSplit) {
+        paragraphs.push(cjkAsciiSplit[0].trim());
+        currentPara = cjkAsciiSplit[1];
+      } else {
+        paragraphs.push(currentPara.trim());
+        currentPara = text;
+      }
     } else {
-      currentPara = currentPara ? currentPara + ' ' + line.text : line.text;
+      currentPara = merged;
     }
     lastY = line.y;
   }
@@ -439,41 +578,122 @@ function reconstructArticleParagraphs(lines) {
   return paragraphs;
 }
 
+function findCjkAsciiBoundary(text) {
+  const markerMatch = text.match(/【\s*\d+\s*】/);
+  if (markerMatch) {
+    const markerPos = text.indexOf(markerMatch[0]);
+    if (markerPos > 0) {
+      const before = text.substring(0, markerPos).trim();
+      const after = text.substring(markerPos).trim();
+      if (before && after && looksEnglish(after.substring(0, 20))) return [before, after];
+    }
+  }
+
+  let lastCJK = -1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    if (/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(text[i])) {
+      lastCJK = i;
+    } else if ((ch >= 0x41 && ch <= 0x5A || ch >= 0x61 && ch <= 0x7A) && lastCJK >= 0) {
+      if (lastCJK > 10) {
+        let splitAt = lastCJK + 1;
+        while (splitAt < i && text[splitAt] === ' ') splitAt++;
+        const before = text.substring(0, splitAt).trim();
+        const after = text.substring(splitAt).trim();
+        if (before && after && looksEnglish(after) && after.length > 20) return [before, after];
+      }
+      break;
+    }
+  }
+  return null;
+}
+
+function splitMixedParagraph(text) {
+  let lastAsciiLetter = -1;
+  let foundSplit = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    const isAsciiLetter = (ch >= 0x41 && ch <= 0x5A) || (ch >= 0x61 && ch <= 0x7A);
+    const isCJK = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(text[i]);
+
+    if (isAsciiLetter && !foundSplit) {
+      lastAsciiLetter = i;
+    } else if (isCJK && lastAsciiLetter >= 0 && !foundSplit) {
+      const before = text.substring(0, lastAsciiLetter + 1).trim();
+      const after = text.substring(i).trim();
+      if (before && after && looksEnglish(before) && looksChinese(after)) {
+        return [before, after];
+      }
+    }
+  }
+
+  let lastCJK = -1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    if (/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(text[i])) {
+      lastCJK = i;
+    } else if ((ch >= 0x41 && ch <= 0x5A || ch >= 0x61 && ch <= 0x7A) && lastCJK >= 0) {
+      let splitAt = lastCJK + 1;
+      while (splitAt < i && text[splitAt] === ' ') splitAt++;
+      const before = text.substring(0, splitAt).trim();
+      const after = text.substring(splitAt).trim();
+      if (after && looksEnglish(after)) return [before, after];
+      break;
+    }
+  }
+  return null;
+}
+
 function buildSectionsFromPdf(paragraphs) {
   const sections = [];
   let id = 1;
+  const markerRe = /【\d+】/;
+  const analysisRe = /^\d+\.\s/;
 
   let i = 0;
   while (i < paragraphs.length) {
-    const cur = paragraphs[i];
-    
-    // Skip empty or garbage
-    if (!cur.trim()) { i++; continue; }
+    const raw = paragraphs[i];
+    if (!raw.trim()) { i++; continue; }
 
-    // If it's English, check if the next paragraph is Chinese
-    if (looksEnglish(cur)) {
+    const trimmed = raw.trim();
+
+    if (analysisRe.test(trimmed)) { i++; continue; }
+
+    const markerMatch = trimmed.match(/^(【\d+】)/);
+    if (!markerMatch) { i++; continue; }
+
+    const marker = markerMatch[1];
+    const content = trimmed.substring(marker.length).trim();
+    if (!content) { i++; continue; }
+
+    const mixed = splitMixedParagraph(content);
+    if (mixed) {
+      const [enPart, zhPart] = mixed;
+      if (looksEnglish(enPart)) {
+        sections.push({ id: `p${id++}`, type: 'body', english: marker + ' ' + enPart, translation: zhPart });
+        i++;
+        continue;
+      }
+    }
+
+    if (looksEnglish(content)) {
       let translation = '';
-      if (i + 1 < paragraphs.length && looksChinese(paragraphs[i+1])) {
-        translation = paragraphs[i+1];
-        i += 2;
+      if (i + 1 < paragraphs.length) {
+        const nextRaw = paragraphs[i + 1].trim();
+        if (!analysisRe.test(nextRaw) && !markerRe.test(nextRaw) && looksChinese(nextRaw)) {
+          translation = nextRaw;
+          i += 2;
+        } else {
+          i++;
+        }
       } else {
         i++;
       }
-      
-      // Determine if it's subtitle or body
-      if (sections.length === 0 && cur.length <= 80 && !/^【/.test(cur)) {
-        sections.push({ id: `s${id++}`, type: 'subtitle', english: cur, translation: '' });
-      } else {
-        sections.push({ id: `p${id++}`, type: 'body', english: cur, translation });
-      }
+      sections.push({ id: `p${id++}`, type: 'body', english: trimmed, translation: translation });
       continue;
     }
 
-    // Stray Chinese paragraph (maybe analysis or title)
-    if (looksChinese(cur)) {
-      sections.push({ id: `p${id++}`, type: 'body', english: '', translation: cur });
-    }
-    
     i++;
   }
   return sections;
@@ -643,7 +863,7 @@ function renderReader() {
         toggleBtn.type = 'button';
         toggleBtn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span>展开翻译</span>`;
 
-        const translEl = document.createElement('p');
+        const translEl = document.createElement('div');
         translEl.className = 'translation';
         translEl.textContent = section.translation;
         translEl.hidden = true;
@@ -668,7 +888,6 @@ function renderReader() {
       el.className = 'analysis-card';
       el.id = section.id;
 
-      // The english field may be the sentence, the translation is the analysis
       const sentenceHtml = section.english
         ? `<div class="analysis-sentence">${escapeHtml(section.english)}</div>` : '';
 
@@ -680,6 +899,8 @@ function renderReader() {
       return;
     }
   });
+
+  setupReaderScrollHide();
 }
 
 function renderWords(text, section) {
@@ -697,6 +918,47 @@ function renderWords(text, section) {
 }
 
 
+// ======================== READER SCROLL HIDE TOPBAR ========================
+
+function setupReaderScrollHide() {
+  const topbar = dom.readerView.querySelector('.reader-topbar');
+  const progressBarWrap = dom.readerView.querySelector('.progress-bar-wrap');
+  if (!topbar) return;
+
+  // Reset state
+  topbar.classList.remove('topbar-hidden');
+  if (progressBarWrap) progressBarWrap.classList.remove('topbar-hidden');
+
+  // Remove old listener if any
+  if (state._scrollHideHandler) dom.reader.removeEventListener('scroll', state._scrollHideHandler);
+
+  let lastScrollY = 0;
+  let ticking = false;
+
+  state._scrollHideHandler = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const scrollY = dom.reader.scrollTop;
+      const delta = scrollY - lastScrollY;
+
+      if (delta > 8 && scrollY > 120) {
+        topbar.classList.add('topbar-hidden');
+        if (progressBarWrap) progressBarWrap.classList.add('topbar-hidden');
+      } else if (delta < -4) {
+        topbar.classList.remove('topbar-hidden');
+        if (progressBarWrap) progressBarWrap.classList.remove('topbar-hidden');
+      }
+
+      lastScrollY = scrollY;
+      ticking = false;
+    });
+  };
+
+  dom.reader.addEventListener('scroll', state._scrollHideHandler);
+}
+
+
 // ======================== PROGRESS TRACKING ========================
 
 function startProgressTracking() {
@@ -710,7 +972,7 @@ function startProgressTracking() {
       }
     });
     if (maxIndex >= 0) updateProgress(maxIndex);
-  }, { root: null, threshold: 0.5 });
+  }, { root: dom.reader, threshold: 0.5 });
 
   // Observe both body paragraphs and subtitles (they carry dataset.index)
   dom.reader.querySelectorAll('.paragraph, .article-subtitle').forEach(el => {
@@ -772,11 +1034,13 @@ function openWordSheet(word, section) {
   updateFavoriteButton();
   dom.wordBackdrop.hidden = false;
   dom.wordSheet.hidden = false;
+  document.body.classList.add('sheet-open');
 }
 
 function closeWordSheet() {
   dom.wordBackdrop.hidden = true;
   dom.wordSheet.hidden = true;
+  document.body.classList.remove('sheet-open');
 }
 
 
@@ -860,6 +1124,16 @@ function renderVocabulary() {
               sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
               sec.classList.add('highlight-section');
               setTimeout(() => sec.classList.remove('highlight-section'), 2500);
+
+              const wordNorm = normalizeWord(item.word);
+              const wordButtons = sec.querySelectorAll('.glossary-word');
+              for (const btn of wordButtons) {
+                if (normalizeWord(btn.textContent) === wordNorm) {
+                  btn.classList.add('highlight-target-word');
+                  setTimeout(() => btn.classList.remove('highlight-target-word'), 3000);
+                  break;
+                }
+              }
             }
           }, 300);
         });
