@@ -802,7 +802,12 @@ function openArticle(articleId) {
   state.currentArticleId = articleId;
   state.article = article;
   state.glossary = new Map(
-    (article.glossary || []).map(e => [normalizeWord(e.word), e])
+    (article.glossary || []).map(e => [normalizeWord(e.word), {
+      word: e.word,
+      phonetic: e.phonetic || '',
+      pos: e.pos || '',
+      content: e.content || e.definition || '',
+    }])
   );
 
   renderReader();
@@ -1024,7 +1029,13 @@ function openWordSheet(word, section) {
   state.activeWord = word;
   state.activeSection = section;
   dom.wordTitle.textContent = entry.word;
-  dom.wordDefinition.textContent = entry.definition;
+
+  const phoneticEl = document.getElementById('wordPhonetic');
+  const posEl = document.getElementById('wordPos');
+  if (phoneticEl) phoneticEl.textContent = entry.phonetic || '';
+  if (posEl) posEl.textContent = entry.pos || '';
+
+  dom.wordDefinition.textContent = entry.content || entry.definition || '';
 
   const regex = new RegExp(`\\b(${escapeRegex(entry.word)})\\b`, 'gi');
   dom.wordContext.innerHTML = escapeHtml(section.english).replace(
@@ -1054,7 +1065,8 @@ function toggleFavorite() {
   } else {
     const entry = state.glossary.get(state.activeWord);
     state.favorites[state.activeWord] = {
-      word: entry.word, definition: entry.definition,
+      word: entry.word, definition: entry.content || entry.definition,
+      phonetic: entry.phonetic || '', pos: entry.pos || '',
       articleId: state.currentArticleId, articleTitle: state.article.title,
       sectionId: state.activeSection?.id || null,
       context: state.activeSection?.english || '',
@@ -1103,13 +1115,17 @@ function renderVocabulary() {
     card.style.animationDelay = `${Math.min(i * 40, 400)}ms`;
     card.innerHTML = `
       <div class="vocab-card-header">
-        <span class="vocab-word">${escapeHtml(item.word)}</span>
+        <div class="vocab-word-group">
+          <span class="vocab-word">${escapeHtml(item.word)}</span>
+          ${item.phonetic ? `<span class="vocab-phonetic">${escapeHtml(item.phonetic)}</span>` : ''}
+          ${item.pos ? `<span class="vocab-pos">${escapeHtml(item.pos)}</span>` : ''}
+        </div>
         <div class="vocab-actions">
           ${item.articleId ? `<button class="vocab-action-btn goto-btn" title="跳转原文"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>` : ''}
           <button class="vocab-action-btn delete-btn" title="取消收藏"><svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
         </div>
       </div>
-      <div class="vocab-definition">${escapeHtml(item.definition)}</div>
+      <div class="vocab-definition">${escapeHtml(item.definition || item.content || '')}</div>
       <div class="vocab-source"><span class="vocab-source-tag">${escapeHtml(item.articleTitle || '未知')}</span><span>${formatDate(item.savedAt)}</span></div>`;
 
     const gotoBtn = card.querySelector('.goto-btn');

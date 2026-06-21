@@ -865,6 +865,28 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
   line-height: 1.2;
 }
 
+.word-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.word-phonetic {
+  font-size: 15px;
+  color: var(--green);
+  font-style: italic;
+}
+
+.word-pos {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  background: var(--surface-alt);
+}
+
 .definition {
   margin: 16px 0 12px;
   font-size: 17px;
@@ -1021,6 +1043,28 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
   font-size: 18px;
   font-weight: 700;
   color: var(--accent);
+}
+
+.vocab-word-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vocab-phonetic {
+  font-size: 14px;
+  color: var(--green);
+  font-style: italic;
+}
+
+.vocab-pos {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 1px 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-alt);
 }
 
 .vocab-actions {
