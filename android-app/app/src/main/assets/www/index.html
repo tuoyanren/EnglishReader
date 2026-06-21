@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="英语精读阅读器 — 手机端英语精读学习工具，直接导入 PDF / DOCX，词表关联正文，降低查词成本" />
+    <meta name="theme-color" content="#F5F3EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)" />
+    <title>英语精读阅读器</title>
+    <link rel="stylesheet" href="./styles.css" />
+
+    <!-- JSZip: for reading DOCX (which is a ZIP file) -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <!-- PDF.js: for reading PDF files in the browser -->
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+    <!-- LocalForage: for IndexedDB offline storage -->
+    <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+
+      <!-- ==================== BOOKSHELF VIEW ==================== -->
+      <div id="bookshelfView" class="view active-view">
+        <header class="topbar">
+          <div class="topbar-title">
+            <span class="app-logo">📖</span>
+            <div>
+              <div class="eyebrow">我的书架</div>
+              <h1>英语精读</h1>
+            </div>
+          </div>
+          <button class="icon-btn" id="settingsBtn" aria-label="设置" title="设置">
+            <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          </button>
+        </header>
+        <main class="bookshelf" id="bookshelf">
+          <!-- Article cards rendered by JS -->
+        </main>
+      </div>
+
+      <!-- ==================== READER VIEW ==================== -->
+      <div id="readerView" class="view">
+        <header class="topbar reader-topbar">
+          <button class="icon-btn" id="backButton" aria-label="返回书架" title="返回书架">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="title-block">
+            <div class="eyebrow">精读</div>
+            <h1 id="articleTitle">加载中</h1>
+          </div>
+          <div class="progress-text" id="progressText">0%</div>
+        </header>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+        <main class="reader-content" id="reader" aria-live="polite">
+          <!-- Paragraphs rendered by JS -->
+        </main>
+      </div>
+
+      <!-- ==================== VOCABULARY VIEW ==================== -->
+      <div id="vocabView" class="view">
+        <header class="topbar">
+          <div class="topbar-title">
+            <span class="app-logo">⭐</span>
+            <div>
+              <div class="eyebrow">收藏</div>
+              <h1>生词本</h1>
+            </div>
+          </div>
+        </header>
+        <main class="vocab-page">
+          <div class="search-bar">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="search" class="search-input" id="vocabSearch" placeholder="搜索单词..." />
+          </div>
+          <div class="vocab-stats" id="vocabStats"></div>
+          <div class="vocab-list" id="vocabFullList">
+            <!-- Vocab cards rendered by JS -->
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-view="bookshelf" id="navBookshelf">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        <span>书架</span>
+      </button>
+      <button class="nav-item" data-view="vocabulary" id="navVocab">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>生词本</span>
+      </button>
+    </nav>
+
+    <!-- ==================== WORD DETAIL SHEET ==================== -->
+    <div class="sheet-backdrop" id="wordBackdrop" hidden></div>
+    <section class="bottom-sheet" id="wordSheet" aria-modal="true" role="dialog" aria-labelledby="wordTitle" hidden>
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="eyebrow">词表解释</div>
+          <h2 id="wordTitle"></h2>
+          <div class="word-meta">
+            <span id="wordPhonetic" class="word-phonetic"></span>
+            <span id="wordPos" class="word-pos"></span>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeWord" aria-label="关闭" title="关闭">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="definition" id="wordDefinition"></p>
+      <p class="context" id="wordContext"></p>
+      <button class="btn-primary" id="favoriteWord">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>收藏到生词本</span>
+      </button>
+    </section>
+
+    <!-- ==================== IMPORT MODAL ==================== -->
+    <div class="import-backdrop" id="importBackdrop" hidden>
+      <div class="import-modal" id="importModal">
+        <div class="import-modal-header">
+          <h2>导入文章</h2>
+          <button class="icon-btn" id="importModalClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="import-modal-desc">选择文件类型开始导入</p>
+
+        <div class="import-option" id="importJsonOption">
+          <div class="import-option-icon">📄</div>
+          <div class="import-option-body">
+            <div class="import-option-title">导入 JSON 文件</div>
+            <div class="import-option-desc">已预处理的标准格式，直接导入</div>
+          </div>
+          <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+
+        <div class="import-option" id="importDocxOption">
+          <div class="import-option-icon">📝</div>
+          <div class="import-option-body">
+            <div class="import-option-title">导入 DOCX 文档</div>
+            <div class="import-option-desc">导入 Word 文档，自动提取正文段落与翻译</div>
+          </div>
+          <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+
+        <div class="import-option" id="importPdfOption">
+          <div class="import-option-icon">📑</div>
+          <div class="import-option-body">
+            <div class="import-option-title">导入 PDF 期刊</div>
+            <div class="import-option-desc">自动分离左栏正文与右栏词汇，提取中英双语</div>
+          </div>
+          <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div class="import-backdrop" id="settingsBackdrop" hidden>
+      <div class="import-modal" id="settingsModal">
+        <div class="import-modal-header">
+          <h2>系统设置</h2>
+          <button class="icon-btn" id="settingsModalClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="settings-content" style="padding: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">电脑端局域网 IP 地址：</label>
+          <input type="text" id="serverIpInput" class="search-input" placeholder="例如: 192.168.1.100:8000" style="margin-bottom: 1.5rem; width: 100%; box-sizing: border-box; font-size: 1rem;">
+          
+          <button class="btn-primary" id="syncFromServerBtn" style="width: 100%; justify-content: center;">
+            <svg viewBox="0 0 24 24" style="width:18px;height:18px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>从电脑同步数据 (下载到本地)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PARSING PROGRESS ==================== -->
+    <div class="parse-backdrop" id="parseBackdrop" hidden>
+      <div class="parse-dialog">
+        <div class="parse-spinner"></div>
+        <div class="parse-title" id="parseTitle">正在解析文件…</div>
+        <div class="parse-desc" id="parseDesc">请稍候，正在处理文档内容</div>
+      </div>
+    </div>
+
+    <!-- ==================== CONFIRM DIALOG ==================== -->
+    <div class="confirm-backdrop" id="confirmBackdrop" hidden>
+      <div class="confirm-dialog" id="confirmDialog">
+        <div class="confirm-title" id="confirmTitle">确认删除</div>
+        <div class="confirm-desc" id="confirmDesc">删除后无法恢复，确定要删除吗？</div>
+        <div class="confirm-actions">
+          <button class="confirm-btn cancel" id="confirmCancel">取消</button>
+          <button class="confirm-btn danger" id="confirmOk">删除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="fileInputJson" accept=".json" multiple hidden />
+    <input type="file" id="fileInputDocx" accept=".docx" hidden />
+    <input type="file" id="fileInputPdf" accept=".pdf" hidden />
+
+    <!-- ==================== FAB (import button, shown on bookshelf) ==================== -->
+    <button class="fab" id="importBtn" aria-label="导入文章" title="导入文章">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

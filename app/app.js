@@ -7,47 +7,59 @@
 // ======================== DATA STORE ========================
 
 const Store = {
-  _key: (name) => `reader:${name}`,
+  // Sync memory cache
+  _articles: {},
+  _progress: {},
+  _favorites: {},
 
-  getArticles() {
-    try { return JSON.parse(localStorage.getItem(this._key('articles')) || '{}'); }
-    catch { return {}; }
+  async init() {
+    if (typeof localforage === 'undefined') {
+      console.warn('localforage not loaded, falling back to localStorage');
+      this._articles = JSON.parse(localStorage.getItem('reader:articles') || '{}');
+      this._progress = JSON.parse(localStorage.getItem('reader:progress') || '{}');
+      this._favorites = JSON.parse(localStorage.getItem('reader:favorites') || '{}');
+      return;
+    }
+    this._articles = await localforage.getItem('reader:articles') || {};
+    this._progress = await localforage.getItem('reader:progress') || {};
+    this._favorites = await localforage.getItem('reader:favorites') || {};
   },
-  getArticle(id) { return this.getArticles()[id] || null; },
+
+  async _persist(key, data) {
+    if (typeof localforage !== 'undefined') {
+      await localforage.setItem(`reader:${key}`, data);
+    } else {
+      localStorage.setItem(`reader:${key}`, JSON.stringify(data));
+    }
+  },
+
+  getArticles() { return this._articles; },
+  getArticle(id) { return this._articles[id] || null; },
   saveArticle(article) {
-    const all = this.getArticles();
-    all[article.id] = article;
-    localStorage.setItem(this._key('articles'), JSON.stringify(all));
+    this._articles[article.id] = article;
+    this._persist('articles', this._articles);
   },
   deleteArticle(id) {
-    const all = this.getArticles();
-    delete all[id];
-    localStorage.setItem(this._key('articles'), JSON.stringify(all));
-    const progress = this.getAllProgress();
-    delete progress[id];
-    localStorage.setItem(this._key('progress'), JSON.stringify(progress));
+    delete this._articles[id];
+    this._persist('articles', this._articles);
+    delete this._progress[id];
+    this._persist('progress', this._progress);
   },
 
-  getAllProgress() {
-    try { return JSON.parse(localStorage.getItem(this._key('progress')) || '{}'); }
-    catch { return {}; }
-  },
-  getProgress(articleId) { return this.getAllProgress()[articleId] || null; },
+  getAllProgress() { return this._progress; },
+  getProgress(articleId) { return this._progress[articleId] || null; },
   saveProgress(articleId, data) {
-    const all = this.getAllProgress();
-    all[articleId] = { ...data, updatedAt: new Date().toISOString() };
-    localStorage.setItem(this._key('progress'), JSON.stringify(all));
+    this._progress[articleId] = { ...data, updatedAt: new Date().toISOString() };
+    this._persist('progress', this._progress);
   },
 
-  getFavorites() {
-    try { return JSON.parse(localStorage.getItem(this._key('favorites')) || '{}'); }
-    catch { return {}; }
-  },
+  getFavorites() { return this._favorites; },
   saveFavorites(favorites) {
-    localStorage.setItem(this._key('favorites'), JSON.stringify(favorites));
+    this._favorites = favorites;
+    this._persist('favorites', this._favorites);
   },
   getFavoriteCount(articleId) {
-    return Object.values(this.getFavorites()).filter(f => f.articleId === articleId).length;
+    return Object.values(this._favorites).filter(f => f.articleId === articleId).length;
   }
 };
 
@@ -59,7 +71,7 @@ const state = {
   currentArticleId: null,
   article: null,
   glossary: new Map(),
-  favorites: Store.getFavorites(),
+  favorites: {}, // Will be initialized after Store.init()
   activeWord: null,
   activeSection: null,
   progressObserver: null,
@@ -124,6 +136,15 @@ async function init() {
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
+  
+  await Store.init();
+  state.favorites = Store.getFavorites();
+  
+  // Set default server IP if not set
+  if (!localStorage.getItem('server_ip')) {
+    localStorage.setItem('server_ip', 'http://192.168.1.100:8000');
+  }
+  
   await ensureSampleData();
   navigateTo('bookshelf');
   bindGlobalEvents();
@@ -212,6 +233,36 @@ function bindGlobalEvents() {
     if (e.target === dom.importBackdrop) closeImportModal();
   });
 
+  // Settings
+  const settingsBtn = $('#settingsBtn');
+  const settingsBackdrop = $('#settingsBackdrop');
+  const settingsModalClose = $('#settingsModalClose');
+  const serverIpInput = $('#serverIpInput');
+  const syncFromServerBtn = $('#syncFromServerBtn');
+
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', () => {
+      serverIpInput.value = localStorage.getItem('server_ip') || '';
+      settingsBackdrop.hidden = false;
+      requestAnimationFrame(() => $('#settingsModal').classList.add('is-open'));
+    });
+  }
+
+  if (settingsModalClose) {
+    settingsModalClose.addEventListener('click', () => {
+      localStorage.setItem('server_ip', serverIpInput.value.trim());
+      $('#settingsModal').classList.remove('is-open');
+      setTimeout(() => { settingsBackdrop.hidden = true; }, 300);
+    });
+  }
+
+  if (syncFromServerBtn) {
+    syncFromServerBtn.addEventListener('click', async () => {
+      localStorage.setItem('server_ip', serverIpInput.value.trim());
+      await syncFromServer();
+    });
+  }
+
   // JSON import
   dom.importJsonOption.addEventListener('click', () => {
     closeImportModal();
@@ -268,6 +319,88 @@ function hideParseProgress() {
   dom.parseBackdrop.hidden = true;
 }
 
+
+// ======================== SERVER SYNC ========================
+
+async function syncFromServer() {
+  const ip = localStorage.getItem('server_ip');
+  if (!ip) {
+    showToast('❌ 请先填写电脑端 IP 地址');
+    return;
+  }
+  
+  const baseUrl = ip.startsWith('http') ? ip : `http://${ip}`;
+  showParseProgress('正在连接电脑...', '正在拉取文章列表');
+  
+  try {
+    const res = await fetch(`${baseUrl}/api/articles`);
+    if (!res.ok) throw new Error('网络请求失败');
+    const articles = await res.json();
+    
+    let downloaded = 0;
+    for (let i = 0; i < articles.length; i++) {
+      const artMeta = articles[i];
+      dom.parseDesc.textContent = `正在下载: ${artMeta.title || '文章'} (${i+1}/${articles.length})`;
+      
+      const artRes = await fetch(`${baseUrl}/api/articles/${artMeta.id}`);
+      if (!artRes.ok) continue;
+      
+      const artData = await artRes.json();
+      
+      // format transformation for local structure
+      const localArticle = {
+        id: artData.id,
+        title: artData.title,
+        importedAt: artData.imported_at,
+        source: { pdf: artData.source_pdf },
+        sections: artData.sections.map(s => ({
+          id: s.id,
+          type: 'body', // default for now
+          english: s.english_text,
+          translation: s.translation_text
+        })),
+        glossary: artData.glossary.map(g => ({
+          word: g.word,
+          definition: g.content,
+          phonetic: g.phonetic,
+          pos: g.pos
+        }))
+      };
+      
+      Store.saveArticle(localArticle);
+      downloaded++;
+    }
+    
+    // Upload favorites to Server
+    dom.parseDesc.textContent = `正在同步生词本...`;
+    const favList = Object.values(Store.getFavorites()).map(f => ({
+      word: f.word,
+      definition: f.definition,
+      article_id: f.articleId,
+      section_id: f.sectionId,
+      context_text: f.contextText,
+      saved_at: f.savedAt || new Date().toISOString()
+    }));
+    
+    if (favList.length > 0) {
+      await fetch(`${baseUrl}/api/favorites/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(favList)
+      }).catch(e => console.warn('Failed to upload favorites', e));
+    }
+    
+    hideParseProgress();
+    showToast(`✅ 成功从电脑同步了 ${downloaded} 篇文章！`);
+    $('#settingsModal').classList.remove('is-open');
+    setTimeout(() => { $('#settingsBackdrop').hidden = true; }, 300);
+    renderBookshelf();
+  } catch (err) {
+    hideParseProgress();
+    console.error(err);
+    showToast(`❌ 同步失败: 无法连接到电脑，请检查 IP 和网络`);
+  }
+}
 
 // ======================== JSON IMPORT ========================
 
