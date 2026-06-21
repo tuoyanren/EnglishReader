@@ -17,8 +17,10 @@
 
 - `app/` — 手机 Web 原型（HTML + CSS + JS）
 - `data/sample-article.json` — 样例文章数据
-- `data/article.json` — 真实 6.12 文章数据（解析生成）
-- `scripts/build_article.py` — DOCX/PDF 转 JSON 解析脚本
+- `data/article.json` — 真实文章数据（解析生成）
+- `scripts/build_from_pdf.py` — PDF 转 JSON 预处理脚本（支持 OCR）
+- `scripts/build_article.py` — DOCX+PDF 转 JSON 解析脚本
+- `preprocess.bat` — Windows 便捷运行脚本
 - `MVP需求说明.md` — 需求说明
 
 ## 快速开始
@@ -31,22 +33,24 @@ python -m http.server 4173
 
 打开浏览器访问：`http://localhost:4173/app/`
 
-### 2. 使用真实材料
+### 2. 预处理 PDF（推荐）
 
-先将 DOCX 和 PDF 文件转为 JSON：
+将 PDF 转为 App 可导入的 JSON：
 
 ```powershell
-python scripts/build_article.py --docx "6.12.docx" --pdf "6.12（杂志版）.pdf" --out data/article.json
+# 方式一：使用便捷脚本
+preprocess.bat "12.29 探访义乌.pdf"
+
+# 方式二：直接运行 Python
+python -X utf8 scripts/build_from_pdf.py --pdf "文件.pdf" --out data/article.json
 ```
 
 然后在 App 书架页点击「+」导入生成的 JSON 文件。
 
 ### 3. 依赖
 
-解析脚本需要 `pypdf`：
-
 ```powershell
-pip install pypdf
+pip install pypdf pdf2image rapidocr-onnxruntime
 ```
 
 ## 技术路线

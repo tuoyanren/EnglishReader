@@ -132,21 +132,35 @@ async function init() {
 async function ensureSampleData() {
   const articles = Store.getArticles();
   if (Object.keys(articles).length > 0) return;
-  try {
-    for (const url of ['../data/article.json', '../data/sample-article.json']) {
-      try {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (!data.id) data.id = 'sample_' + Date.now();
+
+  const dataFiles = [
+    '../data/12.29 探访义乌："雪球式"全球化.json',
+    '../data/12.30 动物学：爪爪与效应.json',
+    '../data/12.31 梧桐专栏：新贵崛起.json',
+    '../data/sample-article.json',
+  ];
+
+  let loaded = 0;
+  for (const url of dataFiles) {
+    try {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.sections && Array.isArray(data.sections)) {
+          if (!data.id) data.id = 'import_' + Date.now() + '_' + loaded;
           if (!data.importedAt) data.importedAt = new Date().toISOString();
+          if (!data.glossary) data.glossary = [];
+          data.sections = data.sections.map(s => ({ type: 'body', ...s }));
           Store.saveArticle(data);
-          return;
+          loaded++;
         }
-      } catch { /* try next */ }
-    }
-  } catch { /* no sample */ }
-  Store.saveArticle(createFallbackSample());
+      }
+    } catch { /* skip */ }
+  }
+
+  if (loaded === 0) {
+    Store.saveArticle(createFallbackSample());
+  }
 }
 
 function createFallbackSample() {
@@ -278,7 +292,12 @@ async function handleJsonImport(e) {
 
   for (const file of files) {
     try {
-      const data = JSON.parse(await file.text());
+      let data = JSON.parse(await file.text());
+
+      if (Array.isArray(data)) {
+        data = { sections: data, glossary: [] };
+      }
+
       if (!data.sections || !Array.isArray(data.sections)) {
         showToast(`「${file.name}」格式不正确`);
         continue;
@@ -286,7 +305,6 @@ async function handleJsonImport(e) {
       if (!data.id) data.id = 'import_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
       if (!data.importedAt) data.importedAt = new Date().toISOString();
       if (!data.glossary) data.glossary = [];
-      // Migrate old format: sections without 'type' get type='body'
       data.sections = data.sections.map(s => ({ type: 'body', ...s }));
       Store.saveArticle(data);
       imported++;
@@ -444,15 +462,65 @@ async function parsePdfFull(file) {
   const articleLines = [];
   const glossaryLines = [];
 
+  const processMap = (map, outList, pageNum) => {
+    const sortedYs = [...map.keys()].sort((a, b) => b - a);
+    for (const y of sortedYs) {
+      const lineStr = normalizeSpace(map.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' '));
+      if (lineStr) outList.push({ page: pageNum, y, text: lineStr });
+    }
+  };
+
   for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
     const page = await pdfDoc.getPage(pageNum);
     const viewport = page.getViewport({ scale: 1.0 });
     const midX = viewport.width / 2;
     const content = await page.getTextContent();
-    
-    // Group text items by roughly their Y coordinate (line height grouping)
+
     const leftMap = new Map();
     const rightMap = new Map();
+
+    const totalTextLen = content.items.reduce((s, it) => s + (it.str || '').length, 0);
+    const isImagePage = content.items.length < 5 || (content.items.length < 30 && totalTextLen < 100);
+
+    if (isImagePage) {
+      showParseProgress('正在 OCR 识别第 ' + pageNum + ' 页…', '首次使用需下载语言包，请稍候');
+      try {
+        if (typeof Tesseract === 'undefined') throw new Error('Tesseract.js 未加载');
+        const ocrScale = 2.0;
+        const ocrViewport = page.getViewport({ scale: ocrScale });
+        const canvas = document.createElement('canvas');
+        canvas.width = ocrViewport.width;
+        canvas.height = ocrViewport.height;
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport: ocrViewport }).promise;
+
+        const worker = await Tesseract.createWorker('eng+chi_sim');
+        const { data } = await worker.recognize(canvas);
+        await worker.terminate();
+
+        const fullText = normalizeMarkers(data.text.replace(/\n+/g, ' ')).trim();
+        console.log('[OCR page ' + pageNum + '] text:', fullText.substring(0, 300));
+
+        if (fullText.length > 10) {
+          const paraParts = fullText.split(/(?=【\d+】)/).filter(p => p.trim());
+          const pageHeight = ocrViewport.height;
+          if (paraParts.length > 0 && /【\d+】/.test(paraParts[0])) {
+            paraParts.forEach((para, idx) => {
+              const y = Math.round(pageHeight - (idx / paraParts.length) * pageHeight);
+              leftMap.set(y, [{ x: 0, str: normalizeSpace(para) }]);
+            });
+          } else {
+            leftMap.set(Math.round(pageHeight / 2), [{ x: 0, str: fullText }]);
+          }
+          console.log('[OCR page ' + pageNum + '] added to article lines');
+        } else {
+          console.log('[OCR page ' + pageNum + '] text too short, skipping');
+        }
+      } catch (e) {
+        console.error('[OCR page ' + pageNum + '] FAILED:', e.message);
+        showToast('OCR 识别失败: ' + e.message);
+      }
+    } else {
     
     for (const item of content.items) {
       if (!item.str || !item.str.trim()) continue;
@@ -477,25 +545,22 @@ async function parsePdfFull(file) {
       if (!targetMap.has(matchedY)) targetMap.set(matchedY, []);
       targetMap.get(matchedY).push({ x, str: cleanStr });
     }
-    
-    // Y coordinates in PDF are usually from bottom to top, so sort descending
-    const processMap = (map, outList) => {
-      const sortedYs = [...map.keys()].sort((a, b) => b - a);
-      for (const y of sortedYs) {
-        const lineStr = normalizeSpace(map.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(' '));
-        if (lineStr) outList.push({ page: pageNum, y, text: lineStr });
-      }
-    };
-    
-    processMap(leftMap, articleLines);
-    processMap(rightMap, glossaryLines);
+    }
+
+    processMap(leftMap, articleLines, pageNum);
+    processMap(rightMap, glossaryLines, pageNum);
   }
 
   // 1. Reconstruct paragraphs from article lines
   const paragraphs = reconstructArticleParagraphs(articleLines);
+  console.log('[PDF] Total article lines:', articleLines.length);
+  console.log('[PDF] Reconstructed paragraphs:', paragraphs.length);
+  paragraphs.forEach((p, i) => console.log('  para[' + i + ']:', p.substring(0, 70)));
   
   // 2. Build sections (pair English with Chinese translation immediately following)
   const sections = buildSectionsFromPdf(paragraphs);
+  console.log('[PDF] Built sections:', sections.length);
+  sections.forEach((s, i) => console.log('  section[' + i + '] ' + s.type + ':', (s.english || '').substring(0, 50)));
   
   // 3. Extract glossary from right column
   const glossary = extractGlossary(glossaryLines);
@@ -509,7 +574,13 @@ function splitLineAtMarkers(text) {
 }
 
 function normalizeMarkers(text) {
-  return text.replace(/【\s*(\d+)\s*】/g, '【$1】');
+  return text
+    .replace(/[\[\(（]\s*(\d+)\s*[\]\)）]/g, '【$1】')
+    .replace(/[【\[]\s*(\d+|[OIl1]{1,3})\s*[】\]]/g, function(match, num) {
+      const normalized = num.replace(/O/g, '0').replace(/I/g, '1').replace(/l/g, '1');
+      return '【' + normalized + '】';
+    })
+    .replace(/【\s*(\d+)\s*】/g, '【$1】');
 }
 
 function reconstructArticleParagraphs(lines) {
@@ -522,55 +593,24 @@ function reconstructArticleParagraphs(lines) {
     const line = lines[i];
     const text = normalizeMarkers(line.text);
 
-    const markerMatch = text.match(/^(【\d+】)/);
-    if (markerMatch) {
-      if (currentPara) paragraphs.push(currentPara.trim());
-      currentPara = text;
-      lastY = line.y;
-      continue;
-    }
+    const segments = text.split(/(?=【\d+】)/);
 
-    if (analysisRe.test(text)) {
-      if (currentPara) paragraphs.push(currentPara.trim());
-      currentPara = text;
-      lastY = line.y;
-      continue;
-    }
+    for (let j = 0; j < segments.length; j++) {
+      const seg = segments[j].trim();
+      if (!seg) continue;
 
-    const markerPos = text.indexOf('【');
-    if (markerPos > 0) {
-      const afterMarker = text.substring(markerPos);
-      if (/^【\d+】/.test(afterMarker)) {
-        const prefix = text.substring(0, markerPos).trim();
-        if (prefix) {
-          currentPara = currentPara ? currentPara + ' ' + prefix : prefix;
-          paragraphs.push(currentPara.trim());
-        } else if (currentPara) {
-          paragraphs.push(currentPara.trim());
-        }
-        currentPara = afterMarker;
-        lastY = line.y;
-        continue;
-      }
-    }
-
-    const isPageBreak = i > 0 && lines[i - 1].page !== line.page;
-    const yGap = lastY !== -1 && !isPageBreak ? Math.abs(lastY - line.y) : 0;
-    const isLargeGap = yGap > 22 && !isPageBreak;
-
-    const merged = currentPara ? currentPara + ' ' + text : text;
-    const cjkAsciiSplit = findCjkAsciiBoundary(merged);
-
-    if (currentPara && (isLargeGap || cjkAsciiSplit)) {
-      if (cjkAsciiSplit) {
-        paragraphs.push(cjkAsciiSplit[0].trim());
-        currentPara = cjkAsciiSplit[1];
+      if (/^【\d+】/.test(seg)) {
+        if (currentPara) paragraphs.push(currentPara.trim());
+        currentPara = seg;
+      } else if (j > 0) {
+        if (currentPara) paragraphs.push(currentPara.trim());
+        currentPara = seg;
+      } else if (analysisRe.test(seg)) {
+        if (currentPara) paragraphs.push(currentPara.trim());
+        currentPara = seg;
       } else {
-        paragraphs.push(currentPara.trim());
-        currentPara = text;
+        currentPara = currentPara ? currentPara + ' ' + seg : seg;
       }
-    } else {
-      currentPara = merged;
     }
     lastY = line.y;
   }
