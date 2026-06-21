@@ -121,11 +121,21 @@ VOCAB_HEAD_RE = re.compile(
     r'\s*' + _SL + r'([^/／]{1,50})' + _SL +
     r'\s*(' + _PS + r')\s*([\s\S]*)'
 )
+VOCAB_HEAD_NO_WORD_RE = re.compile(
+    r'^' + _SL + r'([^/／]{1,50})' + _SL +
+    r'\s*(' + _PS + r')\s*([\s\S]*)'
+)
 WORD_START_RE = re.compile(
     r'^[A-Za-z][\w\-]*(?:[\s\-][A-Za-z][\w\-]*)?\s*' + _SL + r'[^/／]{1,50}' + _SL + r'\s*' + _PS
 )
 EMBEDDED_WORD_RE = re.compile(
     r'\s+([A-Za-z][\w\-]*(?:[\s\-][A-Za-z][\w\-]*)?\s*[/／][^/／]{1,50}[/／]\s*[a-z]+[.．])'
+)
+EMBEDDED_WORD_RE2 = re.compile(
+    r'([A-Za-z][\w\-]*(?:[\s\-][A-Za-z][\w\-]*)?\s*[/／][^/／]{1,50}[/／]\s*[a-z]+[.．])'
+)
+PHONETIC_START_RE = re.compile(
+    r'(?<=[\u4e00-\u9fff\uff0c\uff1b\uff1a\u3002.])\s*' + _SL + r'[^/／]{1,50}' + _SL + r'\s*' + _PS
 )
 SECTION_HEADER_RE = re.compile(r'^(第\d+段|重点短语|文章导读|\d+/\d+)$')
 
@@ -134,20 +144,68 @@ def clean_spaces(text):
     text = text.replace('\n', ' ')
     text = re.sub(r'\s+', ' ', text)
     text = re.sub(r'([\u4e00-\u9fff\uff00-\uffef，。；：\u201c\u201d\u2018\u2019（）、！？])\s+([\u4e00-\u9fff\uff00-\uffef，。；：\u201c\u201d\u2018\u2019（）、！？])', r'\1\2', text)
-    text = re.sub(r'([\u4e00-\u9fff])\s+([A-Za-z])', r'\1\2', text)
-    text = re.sub(r'([A-Za-z])\s+([\u4e00-\u9fff])', r'\1\2', text)
+    text = re.sub(r'([a-z])([A-Z])', r'\1 \2', text)
+    text = re.sub(r'([\u4e00-\u9fff])([A-Za-z])', r'\1 \2', text)
+    text = re.sub(r'([A-Za-z])([\u4e00-\u9fff])', r'\1 \2', text)
+    text = re.sub(r'([,，。；！？：:;])(?=[A-Za-z\u4e00-\u9fff])', r'\1 ', text)
+    
+    fixes = {
+        "decompositionoforganicmatter": "decomposition of organic matter",
+        "microbescommunity": "microbes community",
+        "numberofmuseums": "number of museums",
+        "notablythe": "notably the",
+        "diminishinvalue": "diminish in value",
+        "diminishinsize": "diminish in size",
+        "securefood": "secure food",
+        "butforyears": "but for years",
+        "Pawsandeffect": "Paws and effect"
+    }
+    for k, v in fixes.items():
+        text = text.replace(k, v)
+        
     return text.strip()
+
+
+
+
+
+def clean_content(word, content):
+    pattern = re.compile(
+        r'(?<=[\u4e00-\u9fff])\s*' + re.escape(word) + r'\s*(?=[\u4e00-\u9fff])',
+        re.IGNORECASE
+    )
+    content = pattern.sub('', content)
+    pattern2 = re.compile(
+        r'(?<=[\u4e00-\u9fff，；])\s*' + re.escape(word) + r'\s+(?=[A-Z])',
+        re.IGNORECASE
+    )
+    content = pattern2.sub(' ', content)
+    pattern3 = re.compile(
+        r'(?<=[a-z])' + re.escape(word.capitalize()) + r'(?=\s)',
+    )
+    content = pattern3.sub('', content)
+    content = re.sub(r'([\u4e00-\u9fff])([A-Za-z])', r'\1 \2', content)
+    content = re.sub(r'([A-Za-z])([\u4e00-\u9fff])', r'\1 \2', content)
+    content = re.sub(r'\s+', ' ', content).strip()
+    return content
 
 
 def parse_vocab_entry(text):
     m = VOCAB_HEAD_RE.match(text)
-    if not m:
-        return None
-    word = m.group(1).strip()
-    phonetic = f"/{m.group(2).strip()}/"
-    pos = m.group(3).strip().replace('．', '.')
-    content = m.group(4).strip()
-    return {"word": word, "phonetic": phonetic, "pos": pos, "content": content}
+    if m:
+        word = m.group(1).strip()
+        phonetic = f"/{m.group(2).strip()}/"
+        pos = m.group(3).strip().replace('．', '.')
+        content = m.group(4).strip()
+        content = clean_content(word, content)
+        return {"word": word, "phonetic": phonetic, "pos": pos, "content": content}
+    m2 = VOCAB_HEAD_NO_WORD_RE.match(text)
+    if m2:
+        phonetic = f"/{m2.group(1).strip()}/"
+        pos = m2.group(2).strip().replace('．', '.')
+        content = m2.group(3).strip()
+        return {"word": "", "phonetic": phonetic, "pos": pos, "content": content}
+    return None
 
 
 def split_embedded_entries(text):
@@ -158,7 +216,33 @@ def split_embedded_entries(text):
             parts.append(text[last:m.start()].strip())
             last = m.start() + 1
     parts.append(text[last:].strip())
-    return [p for p in parts if p]
+    result = []
+    for p in parts:
+        if p and not VOCAB_HEAD_RE.match(p):
+            sub_parts = []
+            sub_last = 0
+            for m in EMBEDDED_WORD_RE2.finditer(p):
+                if m.start() > 0:
+                    sub_parts.append(p[sub_last:m.start()].strip())
+                    sub_last = m.start()
+            if sub_parts:
+                sub_parts.append(p[sub_last:].strip())
+                result.extend([sp for sp in sub_parts if sp])
+            else:
+                phonetic_parts = []
+                phonetic_last = 0
+                for m in PHONETIC_START_RE.finditer(p):
+                    if m.start() > 0:
+                        phonetic_parts.append(p[phonetic_last:m.start()].strip())
+                        phonetic_last = m.start()
+                if phonetic_parts:
+                    phonetic_parts.append(p[phonetic_last:].strip())
+                    result.extend([sp for sp in phonetic_parts if sp])
+                else:
+                    result.append(p)
+        elif p:
+            result.append(p)
+    return result
 
 
 def rows_to_vocab_entries(rows):
@@ -172,7 +256,7 @@ def rows_to_vocab_entries(rows):
             if pending:
                 for seg in split_embedded_entries(pending):
                     e = parse_vocab_entry(seg)
-                    if e:
+                    if e and e.get("word"):
                         entries.append(e)
                 pending = ""
             continue
@@ -180,16 +264,27 @@ def rows_to_vocab_entries(rows):
             if pending:
                 for seg in split_embedded_entries(pending):
                     e = parse_vocab_entry(seg)
-                    if e:
+                    if e and e.get("word"):
                         entries.append(e)
             pending = text
+        elif PHONETIC_START_RE.search(text) and pending:
+            m = PHONETIC_START_RE.search(text)
+            before = text[:m.start()].strip()
+            after = text[m.start():].strip()
+            if before:
+                pending += " " + before
+            for seg in split_embedded_entries(pending):
+                e = parse_vocab_entry(seg)
+                if e and e.get("word"):
+                    entries.append(e)
+            pending = after
         else:
             if pending:
                 pending += " " + text
     if pending:
         for seg in split_embedded_entries(pending):
             e = parse_vocab_entry(seg)
-            if e:
+            if e and e.get("word"):
                 entries.append(e)
     return entries
 
@@ -208,18 +303,51 @@ def extract_vocab_fitz(pdf_path):
             scale = page.rect.width / img_w
             engine = RapidOCR()
             result, _ = engine(np.array(Image.frombytes("RGB", [img_w, img_h], pix.samples)))
-            rows = []
+            lines_dict = {}
             if result:
                 for item in result:
                     box, text, *_ = item
                     x_left = min(pt[0] for pt in box) * scale
                     y_top = min(pt[1] for pt in box) * scale
                     if x_left >= RIGHT_X0_MIN and text.strip():
-                        rows.append((y_top, text.strip()))
-            rows.sort(key=lambda t: t[0])
+                        matched_y = None
+                        for ky in lines_dict.keys():
+                            if abs(ky - y_top) < 6:
+                                matched_y = ky
+                                break
+                        if matched_y is None:
+                            lines_dict[y_top] = [(x_left, text.strip())]
+                        else:
+                            lines_dict[matched_y].append((x_left, text.strip()))
+            rows = []
+            for ky in sorted(lines_dict.keys()):
+                line_items = sorted(lines_dict[ky], key=lambda t: t[0])
+                line_text = " ".join(t[1] for t in line_items)
+                rows.append((ky, line_text))
         else:
-            blocks = page.get_text("blocks")
-            rows = [(b[1], b[4].strip()) for b in blocks if b[2] >= RIGHT_X0_MIN and b[4].strip()]
+            words = page.get_text("words")
+            blocks_dict = {}
+            for w in words:
+                x0, y0, x1, y1, text, b_no, l_no, w_no = w
+                if b_no not in blocks_dict:
+                    blocks_dict[b_no] = {"x0": x0, "y0": y0, "lines": {}}
+                else:
+                    blocks_dict[b_no]["x0"] = min(blocks_dict[b_no]["x0"], x0)
+                    blocks_dict[b_no]["y0"] = min(blocks_dict[b_no]["y0"], y0)
+                if l_no not in blocks_dict[b_no]["lines"]:
+                    blocks_dict[b_no]["lines"][l_no] = []
+                blocks_dict[b_no]["lines"][l_no].append((w_no, text))
+            
+            rows = []
+            for b_no, b_data in blocks_dict.items():
+                if b_data["x0"] >= RIGHT_X0_MIN:
+                    lines = []
+                    for l_no in sorted(b_data["lines"].keys()):
+                        line_words = sorted(b_data["lines"][l_no], key=lambda t: t[0])
+                        lines.append(" ".join(t[1] for t in line_words))
+                    final_text = " ".join(lines)
+                    if final_text.strip():
+                        rows.append((b_data["y0"], final_text.strip()))
             rows.sort(key=lambda t: t[0])
 
         entries = rows_to_vocab_entries(rows)

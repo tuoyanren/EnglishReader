@@ -25,6 +25,12 @@ def main():
         return
 
     pdf_path = Path(pdf_input)
+    if pdf_path.suffix.lower() != '.pdf':
+        print(f"  Error: 请输入 PDF 文件，而不是 {pdf_path.suffix} 文件！")
+        print()
+        input("  Press Enter to exit...")
+        return
+        
     script_dir = Path(__file__).parent
     data_dir = script_dir / "data"
     data_dir.mkdir(exist_ok=True)

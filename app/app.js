@@ -1023,6 +1023,13 @@ function restoreProgress() {
 
 // ======================== WORD SHEET ========================
 
+function formatWordContent(content, word) {
+  if (!content) return '';
+  const wordRegex = new RegExp(`\\b(${escapeRegex(word)})\\b`, 'gi');
+  let html = escapeHtml(content);
+  return html.replace(wordRegex, '<span class="highlight-word">$1</span>');
+}
+
 function openWordSheet(word, section) {
   const entry = state.glossary.get(word);
   if (!entry) return;
@@ -1035,7 +1042,7 @@ function openWordSheet(word, section) {
   if (phoneticEl) phoneticEl.textContent = entry.phonetic || '';
   if (posEl) posEl.textContent = entry.pos || '';
 
-  dom.wordDefinition.textContent = entry.content || entry.definition || '';
+  dom.wordDefinition.innerHTML = formatWordContent(entry.content || entry.definition || '', entry.word);
 
   const regex = new RegExp(`\\b(${escapeRegex(entry.word)})\\b`, 'gi');
   dom.wordContext.innerHTML = escapeHtml(section.english).replace(
@@ -1125,7 +1132,7 @@ function renderVocabulary() {
           <button class="vocab-action-btn delete-btn" title="取消收藏"><svg viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>
         </div>
       </div>
-      <div class="vocab-definition">${escapeHtml(item.definition || item.content || '')}</div>
+      <div class="vocab-definition">${formatWordContent(item.definition || item.content || '', item.word)}</div>
       <div class="vocab-source"><span class="vocab-source-tag">${escapeHtml(item.articleTitle || '未知')}</span><span>${formatDate(item.savedAt)}</span></div>`;
 
     const gotoBtn = card.querySelector('.goto-btn');

@@ -894,6 +894,23 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
   color: var(--ink-secondary);
 }
 
+.example-sentence {
+  font-style: italic;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.example-sentence .highlight-word {
+  color: var(--accent);
+  font-weight: 700;
+  font-style: normal;
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 59, 51, 0.3);
+  text-underline-offset: 3px;
+}
+
 .context {
   margin: 0 0 16px;
   padding: 14px 16px;
@@ -1105,6 +1122,10 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
   font-size: 15px;
   line-height: 1.55;
   color: var(--ink-secondary);
+}
+
+.vocab-definition .example-sentence {
+  font-size: 14px;
 }
 
 .vocab-source {
