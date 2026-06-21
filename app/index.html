@@ -7,6 +7,9 @@
     <meta name="theme-color" content="#F5F3EF" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)" />
     <title>英语精读阅读器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css" />
 
     <!-- JSZip: for reading DOCX (which is a ZIP file) -->
@@ -15,6 +18,8 @@
     <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
     <!-- Tesseract.js: OCR for image-based PDF pages -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- LocalForage: for IndexedDB offline storage -->
+    <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
   </head>
   <body>
     <div class="app-shell" id="appShell">
@@ -29,6 +34,9 @@
               <h1>英语精读</h1>
             </div>
           </div>
+          <button class="icon-btn" id="settingsBtn" aria-label="设置" title="设置">
+            <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          </button>
         </header>
         <main class="bookshelf" id="bookshelf">
           <!-- Article cards rendered by JS -->
@@ -152,6 +160,27 @@
             <div class="import-option-desc">自动分离左栏正文与右栏词汇，提取中英双语</div>
           </div>
           <svg class="import-option-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div class="import-backdrop" id="settingsBackdrop" hidden>
+      <div class="import-modal" id="settingsModal">
+        <div class="import-modal-header">
+          <h2>系统设置</h2>
+          <button class="icon-btn" id="settingsModalClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="settings-content" style="padding: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">电脑端局域网 IP 地址：</label>
+          <input type="text" id="serverIpInput" class="search-input" placeholder="例如: 192.168.1.100:8000" style="margin-bottom: 1.5rem; width: 100%; box-sizing: border-box; font-size: 1rem;">
+          
+          <button class="btn-primary" id="syncFromServerBtn" style="width: 100%; justify-content: center;">
+            <svg viewBox="0 0 24 24" style="width:18px;height:18px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>从电脑同步数据 (下载到本地)</span>
+          </button>
         </div>
       </div>
     </div>
